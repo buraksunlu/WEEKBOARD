@@ -1,61 +1,63 @@
 <p align="center">
-  <img src="docs/screenshots/ikon.png" width="128" alt="Weekboard ikonu">
+  <img src="docs/screenshots/ikon.png" width="128" alt="Weekboard icon">
 </p>
 
 <h1 align="center">Weekboard</h1>
 
 <p align="center">
-  Haftanı ve projelerini tek bir tabloda gör.<br>
-  macOS için koyu, sade, tablo düzeninde bir haftalık planlayıcı ve masaüstü widget'ı.
+  See your week and your projects in a single table.<br>
+  A dark, minimal, table-style weekly planner and desktop widget for macOS.
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-14%2B-15100C?style=flat-square" alt="macOS 14+">
   <img src="https://img.shields.io/badge/Swift-5-E0662A?style=flat-square" alt="Swift 5">
   <img src="https://img.shields.io/badge/SwiftUI-WidgetKit-C9A96E?style=flat-square" alt="SwiftUI + WidgetKit">
-  <img src="https://img.shields.io/badge/lisans-MIT-7D8A5A?style=flat-square" alt="MIT lisansı">
+  <img src="https://img.shields.io/badge/license-MIT-7D8A5A?style=flat-square" alt="MIT license">
 </p>
 
-![Weekboard ana ekranı](docs/screenshots/hafta.png)
+![Weekboard main window](docs/screenshots/hafta.png)
 
-## Neler yapar?
+> The app's interface is in Turkish.
 
-- **Tablo gibi hafta.** Günler sütun, işler satır. Satırlar yedi gün boyunca hizalı; bugünün sütunu turuncuyla öne çıkar.
-- **Projeleri günlere yerleştir.** Bir günün `+` simgesine tıkla: projelerin ve son işlerin listelenir, tek tıkla eklenir.
-- **Tarih aralığına toplu ekle.** `+ EKLE` (⌘N) ile bir projeyi ya da işi seçili günlere yay: "Bu hafta", "2 hafta", "Gelecek ay" gibi kısayollar, iki tarih alanı ve Pzt…Paz tek tek seçilebilen günler. Kaç güne ekleneceğini önceden görürsün.
-- **Seriler.** Aralıkla eklenenler bir seri olur; sağ tık → "Seriyi bu günden itibaren sil" ile topluca kaldırılır.
-- **Yay.** Var olan bir işi sağ tıkla haftanın kalanına ya da bir aya (her gün, hafta içi, haftada bir) kopyala.
-- **Sürükle bırak.** Bir işi başka bir güne sürükleyerek taşı.
-- **Masaüstü widget'ı.** Aynı tablo küçük boyutta; işleri widget'tan tikleyebilirsin. Orta boy 3 gün, büyük boy 4 gün, ekstra büyük bütün haftayı gösterir.
-- **Yerel ve gizli.** Hiçbir hesap, sunucu ya da internet bağlantısı yok. Plan, bilgisayarında tek bir JSON dosyasında durur.
+## Features
+
+- **Your week as a table.** Days are columns and tasks are rows. Rows stay aligned across all seven days, and today's column is highlighted in orange.
+- **Put projects on days.** Click the `+` in any day to see your projects and recent tasks, then add one with a single click.
+- **Add to a date range.** Use `+ EKLE` (⌘N) to place a project or task on many days at once. Pick a shortcut such as "this week", "2 weeks" or "next month", or set two dates. Turn individual weekdays (Mon…Sun) on or off. The sheet shows how many days will be filled before you confirm.
+- **Series.** Everything added to a range becomes one series. Remove it in one go with right-click → "delete series from this day on".
+- **Spread.** Right-click an existing task to copy it to the rest of the week or the next month: every day, weekdays only, or once a week.
+- **Drag and drop.** Drag a task onto another day to move it.
+- **Desktop widget.** The same table, smaller, and you can tick tasks off right from the widget. The medium size shows 3 days, large shows 4, and extra large shows the whole week.
+- **Local and private.** There is no account, no server and no network access. Your plan lives in a single JSON file on your Mac.
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/araliga-ekle.png" alt="Tarih aralığına ekleme"></td>
-    <td><img src="docs/screenshots/hizli-secim.png" alt="Gün hücresinde hızlı seçim" width="260"></td>
+    <td><img src="docs/screenshots/araliga-ekle.png" alt="Add to a date range"></td>
+    <td><img src="docs/screenshots/hizli-secim.png" alt="Quick pick in a day cell" width="260"></td>
   </tr>
   <tr>
-    <td align="center"><b>+ EKLE</b>: bir projeyi tarih aralığındaki günlere yerleştir</td>
-    <td align="center"><b>+</b>: projelerden ya da son işlerden seç</td>
+    <td align="center"><b>+ EKLE</b>: place a project on every chosen day in a range</td>
+    <td align="center"><b>+</b>: pick from your projects or recent tasks</td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="docs/screenshots/widget-buyuk.png" width="300" alt="Büyük widget">
-  <img src="docs/screenshots/widget-ekstra-buyuk.png" width="560" alt="Ekstra büyük widget">
+  <img src="docs/screenshots/widget-buyuk.png" width="300" alt="Large widget">
+  <img src="docs/screenshots/widget-ekstra-buyuk.png" width="560" alt="Extra large widget">
 </p>
 
-## Klavye kısayolları
+## Keyboard shortcuts
 
-| Kısayol | Ne yapar |
+| Shortcut | Action |
 | --- | --- |
-| ⌘N | Tarih aralığına ekle |
-| ⌘← / ⌘→ | Önceki / sonraki hafta |
-| ⌘T | Bu haftaya dön |
+| ⌘N | Add to a date range |
+| ⌘← / ⌘→ | Previous / next week |
+| ⌘T | Jump back to this week |
 
-## Kurulum
+## Installation
 
-Gerekenler: macOS 14 veya üstü, Xcode 15 veya üstü ve [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+You need macOS 14 or later, Xcode 15 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```bash
 brew install xcodegen
@@ -64,19 +66,18 @@ cd weekboard
 ./kur.sh
 ```
 
-`kur.sh`, Xcode projesini `project.yml`'den üretir, uygulamayı derler, `/Applications` klasörüne kopyalar ve açar.
-Kod değiştikten sonra güncel sürümü denemek için aynı komutu yeniden çalıştırman yeterli.
+`kur.sh` ("kur" means "install") does four things: it generates the Xcode project from `project.yml`, builds the app, copies it to `/Applications` and opens it. After changing the code, run it again to try the latest version.
 
-Widget'ı eklemek için masaüstüne sağ tıkla → **Widget'ları Düzenle** → **Weekboard**.
+To add the widget, right-click the desktop, choose **Edit Widgets** and then **Weekboard**.
 
-Xcode'da çalışmak istersen:
+To work in Xcode instead:
 
 ```bash
 xcodegen generate
 open Weekboard.xcodeproj
 ```
 
-## Testler
+## Tests
 
 ```bash
 xcodegen generate
@@ -84,22 +85,21 @@ xcodebuild test -project Weekboard.xcodeproj -scheme Weekboard \
   CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO
 ```
 
-## Proje yapısı
+## Project structure
 
 ```
-App/        Uygulama ekranları: hafta tablosu, gün sütunu, iş satırı, düzenleyici,
-            hızlı seçim listesi, tarih aralığına ekleme sayfası
-Widget/     Masaüstü widget'ı (WidgetKit)
-Shared/     Uygulama ile widget'ın paylaştığı her şey: veri modeli, kayıt, tarih hesapları,
-            "Yay" ve aralıkla ekleme mantığı, tema renkleri
-Tests/      Birim testleri (XCTest)
-project.yml XcodeGen proje tanımı
-kur.sh      Derle, kur, aç
+App/        App screens: week table, day column, task row, editor,
+            quick pick list, add-to-range sheet
+Widget/     Desktop widget (WidgetKit)
+Shared/     Everything the app and widget share: data model, storage, date helpers,
+            spread and range logic, theme colors
+Tests/      Unit tests (XCTest)
+project.yml XcodeGen project definition
+kur.sh      Build, install and open
 ```
 
-Veri, uygulama ile widget'ın ikisinin de görebildiği App Group klasöründe `plan.json` olarak saklanır.
-Gün, saat dilimi değişince kaymasın diye tarih yerine `yyyy-MM-dd` metni olarak tutulur.
+The plan is stored as `plan.json` in an App Group folder, which both the app and the widget can read. Days are stored as `yyyy-MM-dd` strings instead of dates, so a task never moves to another day when the time zone changes.
 
-## Lisans
+## License
 
 [MIT](LICENSE)

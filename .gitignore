@@ -1,0 +1,12 @@
+# Derleme çıktıları ve XcodeGen'in ürettiği proje (project.yml'den yeniden üretilir)
+build/
+DerivedData/
+Weekboard.xcodeproj/
+xcuserdata/
+*.xcuserstate
+
+# Yerel çalışma notları
+.superpowers/
+docs/superpowers/
+
+.DS_Store

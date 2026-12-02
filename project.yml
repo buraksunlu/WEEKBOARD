@@ -1,0 +1,71 @@
+name: Weekboard
+options:
+  bundleIdPrefix: app.weekboard
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: YES
+
+targets:
+  Weekboard:
+    type: application
+    platform: macOS
+    sources: [App, Shared]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Weekboard
+        LSApplicationCategoryType: public.app-category.productivity
+        AppGroupID: $(TeamIdentifierPrefix)weekboard
+    entitlements:
+      path: App/Weekboard.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups:
+          - $(TeamIdentifierPrefix)weekboard
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.weekboard
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: WeekboardWidget
+    scheme:
+      testTargets: [WeekboardTests]
+
+  WeekboardWidget:
+    type: app-extension
+    platform: macOS
+    sources: [Widget, Shared]
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Weekboard
+        AppGroupID: $(TeamIdentifierPrefix)weekboard
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widget/WeekboardWidget.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups:
+          - $(TeamIdentifierPrefix)weekboard
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.weekboard.widget
+
+  WeekboardTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.weekboard.tests
+        GENERATE_INFOPLIST_FILE: YES

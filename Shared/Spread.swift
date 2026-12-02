@@ -58,6 +58,27 @@ enum SpreadPreset: String, CaseIterable, Identifiable {
 }
 
 enum Spread {
+    /// Hafta günleri Calendar numarasıyla: 1 = Pazar, 2 = Pazartesi … 7 = Cumartesi.
+    static let everyDay: Set<Int> = [1, 2, 3, 4, 5, 6, 7]
+    static let weekdaysOnly: Set<Int> = [2, 3, 4, 5, 6]
+
+    /// Başlangıç ve bitiş DAHİL, seçili hafta günlerine denk gelen günler.
+    /// Bitiş başlangıçtan önceyse ya da hiç gün seçilmemişse boş döner.
+    static func days(from start: Date, through end: Date, weekdays: Set<Int>) -> [Date] {
+        let calendar = Days.calendar
+        let finalDay = calendar.startOfDay(for: end)
+        var matchingDays: [Date] = []
+        var currentDay = calendar.startOfDay(for: start)
+        while currentDay <= finalDay {
+            let weekday = calendar.component(.weekday, from: currentDay)
+            if weekdays.contains(weekday) {
+                matchingDays.append(currentDay)
+            }
+            currentDay = Days.addDays(1, to: currentDay)
+        }
+        return matchingDays
+    }
+
     /// Başlangıç gününden SONRAKİ ve son gün dahil, kalıba uyan günleri döner.
     static func targetDays(after startDay: Date, pattern: SpreadPattern, through lastDay: Date) -> [Date] {
         let calendar = Days.calendar

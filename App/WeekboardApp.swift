@@ -18,6 +18,8 @@ struct WeekboardApp: App {
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1280, height: 760)
         .commands {
+            // Tek pencereli uygulama: "Yeni Pencere" (⌘N) kaldırılır, ⌘N "+ EKLE" sayfasını açar.
+            CommandGroup(replacing: .newItem) {}
             CommandMenu("Hafta") {
                 Button("Önceki hafta") { model.showWeek(offsetBy: -1) }
                     .keyboardShortcut(.leftArrow, modifiers: .command)

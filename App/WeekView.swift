@@ -1,4 +1,4 @@
-// Ana ekran: üstte hafta başlığı ve gezinme, altında haftanın tablosu.
+// Ana ekran: üstte hafta başlığı, gezinme ve "+ EKLE" (aralığa ekleme), altında haftanın tablosu.
 // Tabloda gün başlıkları sabit durur; altındaki satırlar 7 gün boyunca hizalıdır ve birlikte kayar.
 
 import SwiftUI
@@ -9,6 +9,7 @@ struct WeekView: View {
 
     @EnvironmentObject private var model: PlanModel
     @State private var isShowingProjects = false
+    @State private var isShowingAddRange = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -21,6 +22,10 @@ struct WeekView: View {
         .overlay(GrainOverlay().ignoresSafeArea())
         .sheet(isPresented: $isShowingProjects) {
             ProjectsSheet()
+                .environmentObject(model)
+        }
+        .sheet(isPresented: $isShowingAddRange) {
+            AddRangeSheet()
                 .environmentObject(model)
         }
     }
@@ -80,6 +85,7 @@ struct WeekView: View {
             weekNavigation
             jumpToDatePicker
             projectsButton
+            addRangeButton
         }
         .padding(.horizontal, 20)
         .padding(.top, 6)
@@ -139,7 +145,25 @@ struct WeekView: View {
             .labelsHidden()
             .datePickerStyle(.field)
             .frame(width: 110)
+            .environment(\.locale, Locale(identifier: "tr_TR"))
             .help("Tarihe git")
+    }
+
+    /// Bir projeyi ya da işi tarih aralığındaki günlere toplu ekleme sayfasını açar.
+    private var addRangeButton: some View {
+        Button {
+            isShowingAddRange = true
+        } label: {
+            Label("EKLE", systemImage: "plus")
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(Theme.accent)
+                .foregroundStyle(Theme.background)
+        }
+        .buttonStyle(.plain)
+        .font(.system(size: 12, weight: .heavy))
+        .keyboardShortcut("n", modifiers: .command)
+        .help("Tarih aralığına ekle (⌘N)")
     }
 
     private var projectsButton: some View {

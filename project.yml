@@ -24,13 +24,12 @@ targets:
       properties:
         CFBundleDisplayName: Weekboard
         LSApplicationCategoryType: public.app-category.productivity
-        AppGroupID: $(TeamIdentifierPrefix)weekboard
     entitlements:
       path: App/Weekboard.entitlements
       properties:
         com.apple.security.app-sandbox: true
-        com.apple.security.application-groups:
-          - $(TeamIdentifierPrefix)weekboard
+        com.apple.security.temporary-exception.files.home-relative-path.read-write:
+          - /Library/Application Support/Weekboard/
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.weekboard
@@ -48,15 +47,14 @@ targets:
       path: Widget/Info.plist
       properties:
         CFBundleDisplayName: Weekboard
-        AppGroupID: $(TeamIdentifierPrefix)weekboard
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
       path: Widget/WeekboardWidget.entitlements
       properties:
         com.apple.security.app-sandbox: true
-        com.apple.security.application-groups:
-          - $(TeamIdentifierPrefix)weekboard
+        com.apple.security.temporary-exception.files.home-relative-path.read-write:
+          - /Library/Application Support/Weekboard/
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.weekboard.widget

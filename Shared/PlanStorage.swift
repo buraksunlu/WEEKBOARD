@@ -1,5 +1,5 @@
 // Planı diske JSON olarak yazar ve okur.
-// Dosya App Group klasöründe durur; böylece uygulama ve widget aynı dosyayı görür.
+// Dosya ~/Library/Application Support/Weekboard/ içinde durur; uygulama ve widget aynı dosyayı görür.
 
 import Foundation
 
@@ -15,17 +15,19 @@ final class PlanStorage {
         fileURL = chosenFolder.appendingPathComponent("plan.json")
     }
 
-    /// Önce App Group klasörü denenir. Uygulama imzasızsa bu klasör yoktur;
-    /// o zaman Application Support'a düşülür (bu durumda widget veriyi göremez).
-    private static func sharedFolder() -> URL {
-        let groupID = Bundle.main.object(forInfoDictionaryKey: "AppGroupID") as? String ?? ""
-        let groupIDIsUsable = !groupID.isEmpty && !groupID.hasPrefix("$(")
-        if groupIDIsUsable,
-           let groupFolder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupID) {
-            return groupFolder
-        }
-        let applicationSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return applicationSupport.appendingPathComponent("Weekboard", isDirectory: true)
+    /// Neden App Group değil: imzasız (ad-hoc) derlemede macOS, widget'ın grup klasörünü okumasını engelliyor.
+    /// Bunun yerine uygulama ve widget'a entitlements'ta yalnız bu klasör için özel izin verildi
+    /// (temporary-exception.files.home-relative-path).
+    static func sharedFolder(homeDirectory: String = realHomeDirectory()) -> URL {
+        URL(fileURLWithPath: homeDirectory, isDirectory: true)
+            .appendingPathComponent("Library/Application Support/Weekboard", isDirectory: true)
+    }
+
+    /// Kullanıcının gerçek ev klasörü.
+    /// Neden getpwuid: sandbox içinde NSHomeDirectory() uygulamanın kendi kabını (Containers/…) döndürür.
+    private static func realHomeDirectory() -> String {
+        guard let userRecord = getpwuid(getuid()) else { return NSHomeDirectory() }
+        return String(cString: userRecord.pointee.pw_dir)
     }
 
     func load() -> PlanData {

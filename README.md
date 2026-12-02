@@ -96,7 +96,7 @@ project.yml XcodeGen project definition
 install.sh  Build, install and open
 ```
 
-The plan is stored as `plan.json` in an App Group folder, which both the app and the widget can read. Days are stored as `yyyy-MM-dd` strings instead of dates, so a task never moves to another day when the time zone changes.
+The plan is stored as `plan.json` in `~/Library/Application Support/Weekboard/`. Both the app and the widget are sandboxed, and each has an entitlement that allows access to this one folder. This works without an Apple developer account: macOS only shares App Group folders between apps signed by a real developer team. Days are stored as `yyyy-MM-dd` strings instead of dates, so a task never moves to another day when the time zone changes.
 
 ## License
 

@@ -1,5 +1,5 @@
-// Üst bardaki "+ EKLE" sayfası: bir projeyi ya da işi bir tarih aralığındaki seçili günlerin hepsine ekler.
-// Üç soru sorar: NE? (proje, son iş ya da yeni ad), NE ZAMAN? (kısayol ya da iki tarih), HANGİ GÜNLER?
+// Üst bardaki "+ ADD" sayfası: bir projeyi ya da işi bir tarih aralığındaki seçili günlerin hepsine ekler.
+// Üç soru sorar: WHAT? (proje, son iş ya da yeni ad), WHEN? (kısayol ya da iki tarih), WHICH DAYS?
 // Altta kaç güne ekleneceği görünür; eklenenler tek seri olur.
 
 import SwiftUI
@@ -16,7 +16,7 @@ struct AddRangeSheet: View {
 
     /// Pazartesiden başlayan sıra; sayılar Calendar'ın hafta günü numaraları (1 = Pazar).
     private let weekdayOrder: [(number: Int, name: String)] = [
-        (2, "Pzt"), (3, "Sal"), (4, "Çar"), (5, "Per"), (6, "Cum"), (7, "Cmt"), (1, "Paz"),
+        (2, "Mon"), (3, "Tue"), (4, "Wed"), (5, "Thu"), (6, "Fri"), (7, "Sat"), (1, "Sun"),
     ]
 
     private var targetDays: [Date] {
@@ -30,7 +30,7 @@ struct AddRangeSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
-            Text("ARALIĞA EKLE")
+            Text("ADD TO DATES")
                 .font(Theme.headline(size: 26))
             whatSection
             whenSection
@@ -47,7 +47,7 @@ struct AddRangeSheet: View {
 
     private var whatSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Ne?")
+            sectionTitle("What?")
             ChipFlow {
                 ForEach(model.plan.projects) { project in
                     ThemeChip(title: project.name, color: Color(hex: project.colorHex),
@@ -58,7 +58,7 @@ struct AddRangeSheet: View {
             }
             recentTaskChips
             TextField("", text: $newTitle,
-                      prompt: Text("İş adı (boş bırakırsan projenin kendisi eklenir)").foregroundStyle(Theme.dimText))
+                      prompt: Text("Task name (leave empty to add the project itself)").foregroundStyle(Theme.dimText))
                 .textFieldStyle(.plain)
                 .font(.system(size: 13))
                 .padding(10)
@@ -72,7 +72,7 @@ struct AddRangeSheet: View {
         let recentTasks = model.plan.recentTaskSuggestions(limit: 5)
         if !recentTasks.isEmpty {
             ChipFlow {
-                Text("SON İŞLER")
+                Text("RECENT")
                     .font(.system(size: 9, weight: .bold))
                     .tracking(1)
                     .foregroundStyle(Theme.dimText)
@@ -101,7 +101,7 @@ struct AddRangeSheet: View {
 
     private var whenSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Ne zaman?")
+            sectionTitle("When?")
             ChipFlow {
                 ForEach(DateRangeShortcut.allCases) { shortcut in
                     ThemeChip(title: shortcut.title, color: nil, isSelected: isShortcutSelected(shortcut)) {
@@ -119,8 +119,8 @@ struct AddRangeSheet: View {
                 DatePicker("", selection: $endDate, displayedComponents: .date)
                     .labelsHidden()
             }
-            // Tarihler Türkçe biçimde görünsün (3.12.2026), sistem dili İngilizce olsa bile.
-            .environment(\.locale, Locale(identifier: "tr_TR"))
+            // Tarihler arayüzün dilinde görünsün (12/3/2026), sistemin dili ne olursa olsun.
+            .environment(\.locale, Days.locale)
         }
     }
 
@@ -135,15 +135,16 @@ struct AddRangeSheet: View {
 
     private var whichDaysSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Hangi günler?")
+            sectionTitle("Which days?")
             HStack(spacing: 6) {
-                ThemeChip(title: "Her gün", color: nil, isSelected: selectedWeekdays == Spread.everyDay) {
+                ThemeChip(title: "Every day", color: nil, isSelected: selectedWeekdays == Spread.everyDay) {
                     selectedWeekdays = Spread.everyDay
                 }
-                ThemeChip(title: "Hafta içi", color: nil, isSelected: selectedWeekdays == Spread.weekdaysOnly) {
+                ThemeChip(title: "Weekdays", color: nil, isSelected: selectedWeekdays == Spread.weekdaysOnly) {
                     selectedWeekdays = Spread.weekdaysOnly
                 }
-                Spacer().frame(width: 10)
+            }
+            HStack(spacing: 6) {
                 ForEach(weekdayOrder, id: \.number) { weekday in
                     ThemeChip(title: weekday.name, color: nil,
                               isSelected: selectedWeekdays.contains(weekday.number)) {
@@ -170,19 +171,19 @@ struct AddRangeSheet: View {
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(targetDays.isEmpty ? Theme.dimText : Theme.text)
             Spacer()
-            Button("İptal") { dismiss() }
+            Button("Cancel") { dismiss() }
                 .keyboardShortcut(.cancelAction)
-            Button("EKLE") { addToDays() }
+            Button("ADD") { addToDays() }
                 .keyboardShortcut(.defaultAction)
                 .disabled(!hasSomethingToAdd || targetDays.isEmpty)
         }
     }
 
-    /// Örnek: "TEZ → 21 güne eklenecek".
+    /// Örnek: "THESIS → will be added to 21 days".
     private var summaryText: String {
-        if !hasSomethingToAdd { return "Bir proje seç ya da iş adı yaz." }
-        if targetDays.isEmpty { return "Seçime uyan gün yok." }
-        return "\(nameToAdd) → \(targetDays.count) güne eklenecek"
+        if !hasSomethingToAdd { return "Pick a project or type a task name." }
+        if targetDays.isEmpty { return "No days match your selection." }
+        return "\(nameToAdd) → will be added to \(Days.dayCountText(targetDays.count))"
     }
 
     private var nameToAdd: String {

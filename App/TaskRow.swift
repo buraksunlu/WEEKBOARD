@@ -22,7 +22,7 @@ struct TaskRow: View {
         }
         .frame(maxHeight: .infinity)
         .contentShape(Rectangle())
-        .help(project?.name ?? "Projesiz")
+        .help(project?.name ?? "No project")
         .onTapGesture { isEditing = true }
         .popover(isPresented: $isEditing, arrowEdge: .trailing) {
             TaskEditor(taskID: task.id)
@@ -63,13 +63,13 @@ struct TaskRow: View {
             Image(systemName: "repeat")
                 .font(.system(size: 9))
                 .foregroundStyle(Theme.dimText)
-                .help("Bu iş birden çok güne yayılmış")
+                .help("This task is spread over several days")
         }
     }
 
     @ViewBuilder
     private var contextMenuItems: some View {
-        Menu("Yay") {
+        Menu("Spread") {
             ForEach(SpreadPreset.allCases) { preset in
                 Button(preset.title) {
                     model.spreadTask(taskID: task.id, preset: preset)
@@ -77,11 +77,11 @@ struct TaskRow: View {
             }
         }
         Divider()
-        Button("Sil", role: .destructive) {
+        Button("Delete", role: .destructive) {
             model.deleteTask(taskID: task.id)
         }
         if task.seriesID != nil {
-            Button("Seriyi bu günden itibaren sil", role: .destructive) {
+            Button("Delete series from this day on", role: .destructive) {
                 model.deleteSeriesFromThisDayOn(taskID: task.id)
             }
         }

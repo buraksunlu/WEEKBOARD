@@ -5,10 +5,10 @@ import AppIntents
 import Foundation
 
 struct ToggleTaskIntent: AppIntent {
-    static var title: LocalizedStringResource = "İşi işaretle"
+    static var title: LocalizedStringResource = "Toggle task"
     static var isDiscoverable: Bool = false
 
-    @Parameter(title: "İş")
+    @Parameter(title: "Task")
     var taskID: String
 
     init() {}

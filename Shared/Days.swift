@@ -1,12 +1,15 @@
-// Tarih yardımcıları: gün anahtarı ("yyyy-MM-dd"), hafta hesabı ve Türkçe tarih yazımı.
+// Tarih yardımcıları: gün anahtarı ("yyyy-MM-dd"), hafta hesabı ve ekrandaki (İngilizce) tarih yazımı.
 // Hafta Pazartesi başlar.
 
 import Foundation
 
 enum Days {
+    /// Arayüz İngilizce: gün ve ay adları, büyük harf kuralı ve tarih alanları bu dili kullanır.
+    static let locale = Locale(identifier: "en_US")
+
     static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.locale = Locale(identifier: "tr_TR")
+        calendar.locale = locale
         calendar.firstWeekday = 2 // Pazartesi
         calendar.timeZone = .current
         return calendar
@@ -47,33 +50,40 @@ enum Days {
         calendar.isDateInToday(date)
     }
 
-    // MARK: - Türkçe yazım
+    // MARK: - Ekrandaki yazım
 
     private static func makeFormatter(_ format: String) -> DateFormatter {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "tr_TR")
+        formatter.locale = locale
         formatter.calendar = calendar
         formatter.dateFormat = format
         return formatter
     }
 
-    static let shortWeekdayFormatter = makeFormatter("EEE")           // Pzt
-    static let dayAndMonthFormatter = makeFormatter("d MMM")           // 2 Ara
-    static let fullDateFormatter = makeFormatter("d MMMM yyyy")        // 2 Aralık 2026
+    static let shortWeekdayFormatter = makeFormatter("EEE")           // Wed
+    static let dayAndMonthFormatter = makeFormatter("MMM d")           // Dec 2
     static let dayNumberFormatter = makeFormatter("d")                 // 2
+    static let dayAndYearFormatter = makeFormatter("d, yyyy")          // 6, 2026
+    static let fullDateFormatter = makeFormatter("MMM d, yyyy")        // Dec 6, 2026
 
-    /// Örnek: "30 Kas – 6 Aralık 2026" ya da "1 – 7 Aralık 2026".
+    /// Örnek: "1 day", "21 days".
+    static func dayCountText(_ count: Int) -> String {
+        if count == 1 { return "1 day" }
+        return "\(count) days"
+    }
+
+    /// Örnek: "Nov 30 – Dec 6, 2026" ya da "Dec 7 – 13, 2026" (ay aynıysa ikinci kez yazılmaz).
     static func weekTitle(startingFrom monday: Date) -> String {
         let sunday = addDays(6, to: monday)
         let mondayMonth = calendar.component(.month, from: monday)
         let sundayMonth = calendar.component(.month, from: sunday)
 
-        let leftSide: String
+        let rightSide: String
         if mondayMonth == sundayMonth {
-            leftSide = dayNumberFormatter.string(from: monday)
+            rightSide = dayAndYearFormatter.string(from: sunday)
         } else {
-            leftSide = dayAndMonthFormatter.string(from: monday)
+            rightSide = fullDateFormatter.string(from: sunday)
         }
-        return "\(leftSide) – \(fullDateFormatter.string(from: sunday))"
+        return "\(dayAndMonthFormatter.string(from: monday)) – \(rightSide)"
     }
 }

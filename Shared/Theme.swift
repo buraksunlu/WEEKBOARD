@@ -24,8 +24,8 @@ enum Theme {
         .system(size: size, weight: .heavy).width(.condensed)
     }
 
-    /// Başlıklar büyük harf yazılır. Türkçe kuralıyla çevrilir ki "i" → "İ" olsun, "I" değil.
+    /// Başlıklar büyük harf yazılır. Arayüzün diliyle çevrilir (İngilizce: "i" → "I").
     static func uppercase(_ text: String) -> String {
-        text.uppercased(with: Locale(identifier: "tr_TR"))
+        text.uppercased(with: Days.locale)
     }
 }

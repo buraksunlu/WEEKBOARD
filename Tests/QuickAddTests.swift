@@ -70,7 +70,7 @@ final class QuickAddTests: XCTestCase {
 
     func testOrphanTaskShowsNoProject() {
         let task = PlanTask(title: "", dayKey: "2026-12-02", projectID: UUID())
-        XCTAssertEqual(PlanData().displayTitle(for: task), "Projesiz")
+        XCTAssertEqual(PlanData().displayTitle(for: task), "No project")
     }
 
     func testWrittenTitleWinsOverProjectName() {

@@ -1,4 +1,4 @@
-// Ana ekran: üstte hafta başlığı, gezinme ve "+ EKLE" (aralığa ekleme), altında haftanın tablosu.
+// Ana ekran: üstte hafta başlığı, gezinme ve "+ ADD" (aralığa ekleme), altında haftanın tablosu.
 // Tabloda gün başlıkları sabit durur; altındaki satırlar 7 gün boyunca hizalıdır ve birlikte kayar.
 
 import SwiftUI
@@ -103,32 +103,32 @@ struct WeekView: View {
         }
     }
 
-    /// Örnek: "12 işten 5 tanesi bitti".
+    /// Örnek: "5 of 12 tasks done".
     private var weekProgressText: String {
         let weekTasks = model.visibleDays.flatMap { day in model.tasks(on: day) }
-        if weekTasks.isEmpty { return "Bu hafta henüz iş yok" }
+        if weekTasks.isEmpty { return "No tasks this week yet" }
         let doneCount = weekTasks.filter { task in task.isDone }.count
-        return "\(weekTasks.count) işten \(doneCount) tanesi bitti"
+        return "\(doneCount) of \(weekTasks.count) tasks done"
     }
 
     private var activeProjectPicker: some View {
-        Picker("Yeni işler:", selection: $model.activeProjectID) {
-            Text("Projesiz").tag(UUID?.none)
+        Picker("New tasks:", selection: $model.activeProjectID) {
+            Text("No project").tag(UUID?.none)
             ForEach(model.plan.projects) { project in
                 Text(project.name).tag(UUID?.some(project.id))
             }
         }
         .frame(width: 220)
-        .help("Tablodaki 'İş ekle' satırından eklenen işler bu projeye bağlanır.")
+        .help("Tasks typed into an 'Add task' row go to this project.")
     }
 
     private var weekNavigation: some View {
         HStack(spacing: 12) {
             Button { model.showWeek(offsetBy: -1) } label: { Image(systemName: "chevron.left") }
-                .help("Önceki hafta")
-            Button("BUGÜN") { model.showWeek(containing: Date()) }
+                .help("Previous week")
+            Button("TODAY") { model.showWeek(containing: Date()) }
             Button { model.showWeek(offsetBy: 1) } label: { Image(systemName: "chevron.right") }
-                .help("Sonraki hafta")
+                .help("Next week")
         }
         .buttonStyle(.plain)
         .font(.system(size: 12, weight: .heavy))
@@ -145,8 +145,8 @@ struct WeekView: View {
             .labelsHidden()
             .datePickerStyle(.field)
             .frame(width: 110)
-            .environment(\.locale, Locale(identifier: "tr_TR"))
-            .help("Tarihe git")
+            .environment(\.locale, Days.locale)
+            .help("Go to date")
     }
 
     /// Bir projeyi ya da işi tarih aralığındaki günlere toplu ekleme sayfasını açar.
@@ -154,7 +154,7 @@ struct WeekView: View {
         Button {
             isShowingAddRange = true
         } label: {
-            Label("EKLE", systemImage: "plus")
+            Label("ADD", systemImage: "plus")
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(Theme.accent)
@@ -163,14 +163,14 @@ struct WeekView: View {
         .buttonStyle(.plain)
         .font(.system(size: 12, weight: .heavy))
         .keyboardShortcut("n", modifiers: .command)
-        .help("Tarih aralığına ekle (⌘N)")
+        .help("Add to a date range (⌘N)")
     }
 
     private var projectsButton: some View {
         Button {
             isShowingProjects = true
         } label: {
-            Label("PROJELER", systemImage: "folder")
+            Label("PROJECTS", systemImage: "folder")
         }
         .buttonStyle(.plain)
         .font(.system(size: 12, weight: .heavy))

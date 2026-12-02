@@ -34,9 +34,9 @@ struct PlanData: Codable, Equatable {
         "#B8452E", "#D9B44A", "#6E8A8C", "#A08A6A",
     ]
 
-    /// İlk açılışta gelen boş plan: tek bir "Genel" proje.
+    /// İlk açılışta gelen boş plan: tek bir "General" proje.
     static var starter: PlanData {
-        let generalProject = Project(name: "Genel", colorHex: colorPalette[0])
+        let generalProject = Project(name: "General", colorHex: colorPalette[0])
         return PlanData(projects: [generalProject], tasks: [])
     }
 

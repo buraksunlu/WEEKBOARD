@@ -1,4 +1,4 @@
-// Aralıkla ekleme ekranındaki tek tıklık tarih kısayolları ("Bu hafta", "Gelecek ay" gibi).
+// Aralıkla ekleme ekranındaki tek tıklık tarih kısayolları ("This week", "Next month" gibi).
 // Her kısayol bugüne göre bir başlangıç ve bitiş günü (ikisi de dahil) verir.
 
 import Foundation
@@ -14,11 +14,11 @@ enum DateRangeShortcut: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .thisWeek: return "Bu hafta"
-        case .nextWeek: return "Gelecek hafta"
-        case .twoWeeks: return "2 hafta"
-        case .thisMonth: return "Bu ay"
-        case .nextMonth: return "Gelecek ay"
+        case .thisWeek: return "This week"
+        case .nextWeek: return "Next week"
+        case .twoWeeks: return "2 weeks"
+        case .thisMonth: return "This month"
+        case .nextMonth: return "Next month"
         }
     }
 

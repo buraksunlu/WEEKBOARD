@@ -12,9 +12,9 @@ enum SpreadPattern: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .everyDay: return "Her gün"
-        case .weekdaysOnly: return "Hafta içi"
-        case .oncePerWeek: return "Haftada bir"
+        case .everyDay: return "Every day"
+        case .weekdaysOnly: return "Weekdays"
+        case .oncePerWeek: return "Once a week"
         }
     }
 }
@@ -30,10 +30,10 @@ enum SpreadPreset: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .restOfWeek: return "Haftanın kalanı"
-        case .oneMonthEveryDay: return "1 ay · her gün"
-        case .oneMonthWeekdays: return "1 ay · hafta içi"
-        case .oneMonthOncePerWeek: return "1 ay · haftada bir"
+        case .restOfWeek: return "Rest of the week"
+        case .oneMonthEveryDay: return "1 month · every day"
+        case .oneMonthWeekdays: return "1 month · weekdays"
+        case .oneMonthOncePerWeek: return "1 month · once a week"
         }
     }
 

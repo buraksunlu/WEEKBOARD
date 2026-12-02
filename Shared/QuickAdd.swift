@@ -8,7 +8,7 @@ extension PlanData {
     /// Böylece proje adı değişince takvimdeki bütün kayıtlar da değişir.
     func displayTitle(for task: PlanTask) -> String {
         if !task.title.isEmpty { return task.title }
-        return project(withID: task.projectID)?.name ?? "Projesiz"
+        return project(withID: task.projectID)?.name ?? "No project"
     }
 
     /// İşi verilen günlerin her birine ekler ve eklenen sayısını döner.

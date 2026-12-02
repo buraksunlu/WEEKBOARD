@@ -1,0 +1,31 @@
+// Ekranda görünen tarih yazımının testleri (arayüz İngilizce).
+
+import XCTest
+
+final class DaysTests: XCTestCase {
+    private func day(_ dayKey: String) -> Date {
+        Days.date(fromKey: dayKey)!
+    }
+
+    func testWeekTitleWithinOneMonth() {
+        XCTAssertEqual(Days.weekTitle(startingFrom: day("2026-12-07")), "Dec 7 – 13, 2026")
+    }
+
+    func testWeekTitleAcrossTwoMonths() {
+        XCTAssertEqual(Days.weekTitle(startingFrom: day("2026-11-30")), "Nov 30 – Dec 6, 2026")
+    }
+
+    func testWeekdayAndDayNamesAreEnglish() {
+        XCTAssertEqual(Days.shortWeekdayFormatter.string(from: day("2026-12-02")), "Wed")
+        XCTAssertEqual(Days.dayAndMonthFormatter.string(from: day("2026-12-02")), "Dec 2")
+    }
+
+    func testWeekStillStartsOnMonday() {
+        XCTAssertEqual(Days.key(for: Days.startOfWeek(containing: day("2026-12-06"))), "2026-11-30")
+    }
+
+    func testUppercaseUsesEnglishRules() {
+        // Türkçe kuralla "i" → "İ" olurdu; İngilizce arayüzde "I" olmalı.
+        XCTAssertEqual(Theme.uppercase("this week"), "THIS WEEK")
+    }
+}

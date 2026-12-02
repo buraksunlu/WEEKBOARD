@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/screenshots/ikon.png" width="128" alt="Weekboard icon">
+  <img src="docs/screenshots/icon.png" width="128" alt="Weekboard icon">
 </p>
 
 <h1 align="center">Weekboard</h1>
@@ -16,16 +16,14 @@
   <img src="https://img.shields.io/badge/license-MIT-7D8A5A?style=flat-square" alt="MIT license">
 </p>
 
-![Weekboard main window](docs/screenshots/hafta.png)
-
-> The app's interface is in Turkish.
+![Weekboard main window](docs/screenshots/week.png)
 
 ## Features
 
 - **Your week as a table.** Days are columns and tasks are rows. Rows stay aligned across all seven days, and today's column is highlighted in orange.
 - **Put projects on days.** Click the `+` in any day to see your projects and recent tasks, then add one with a single click.
-- **Add to a date range.** Use `+ EKLE` (⌘N) to place a project or task on many days at once. Pick a shortcut such as "this week", "2 weeks" or "next month", or set two dates. Turn individual weekdays (Mon…Sun) on or off. The sheet shows how many days will be filled before you confirm.
-- **Series.** Everything added to a range becomes one series. Remove it in one go with right-click → "delete series from this day on".
+- **Add to a date range.** Use `+ ADD` (⌘N) to place a project or task on many days at once. Pick a shortcut such as "this week", "2 weeks" or "next month", or set two dates. Turn individual weekdays (Mon…Sun) on or off. The sheet shows how many days will be filled before you confirm.
+- **Series.** Everything added to a range becomes one series. Remove it in one go with right-click → **Delete series from this day on**.
 - **Spread.** Right-click an existing task to copy it to the rest of the week or the next month: every day, weekdays only, or once a week.
 - **Drag and drop.** Drag a task onto another day to move it.
 - **Desktop widget.** The same table, smaller, and you can tick tasks off right from the widget. The medium size shows 3 days, large shows 4, and extra large shows the whole week.
@@ -33,18 +31,18 @@
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/araliga-ekle.png" alt="Add to a date range"></td>
-    <td><img src="docs/screenshots/hizli-secim.png" alt="Quick pick in a day cell" width="260"></td>
+    <td><img src="docs/screenshots/add-to-dates.png" alt="Add to a date range"></td>
+    <td><img src="docs/screenshots/quick-pick.png" alt="Quick pick in a day cell" width="260"></td>
   </tr>
   <tr>
-    <td align="center"><b>+ EKLE</b>: place a project on every chosen day in a range</td>
+    <td align="center"><b>+ ADD</b>: place a project on every chosen day in a range</td>
     <td align="center"><b>+</b>: pick from your projects or recent tasks</td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="docs/screenshots/widget-buyuk.png" width="300" alt="Large widget">
-  <img src="docs/screenshots/widget-ekstra-buyuk.png" width="560" alt="Extra large widget">
+  <img src="docs/screenshots/widget-large.png" width="300" alt="Large widget">
+  <img src="docs/screenshots/widget-extra-large.png" width="560" alt="Extra large widget">
 </p>
 
 ## Keyboard shortcuts
@@ -63,10 +61,10 @@ You need macOS 14 or later, Xcode 15 or later and [XcodeGen](https://github.com/
 brew install xcodegen
 git clone https://github.com/buraksunlu/weekboard.git
 cd weekboard
-./kur.sh
+./install.sh
 ```
 
-`kur.sh` ("kur" means "install") does four things: it generates the Xcode project from `project.yml`, builds the app, copies it to `/Applications` and opens it. After changing the code, run it again to try the latest version.
+`install.sh` does four things: it generates the Xcode project from `project.yml`, builds the app, copies it to `/Applications` and opens it. After changing the code, run it again to try the latest version.
 
 To add the widget, right-click the desktop, choose **Edit Widgets** and then **Weekboard**.
 
@@ -95,7 +93,7 @@ Shared/     Everything the app and widget share: data model, storage, date helpe
             spread and range logic, theme colors
 Tests/      Unit tests (XCTest)
 project.yml XcodeGen project definition
-kur.sh      Build, install and open
+install.sh  Build, install and open
 ```
 
 The plan is stored as `plan.json` in an App Group folder, which both the app and the widget can read. Days are stored as `yyyy-MM-dd` strings instead of dates, so a task never moves to another day when the time zone changes.

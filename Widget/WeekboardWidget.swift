@@ -40,7 +40,7 @@ struct WeekboardWidget: Widget {
                 }
         }
         .configurationDisplayName("Weekboard")
-        .description("Bu haftanın planı; işleri buradan tikleyebilirsin.")
+        .description("This week's plan — tick tasks off right here.")
         .supportedFamilies([.systemMedium, .systemLarge, .systemExtraLarge])
     }
 }
@@ -94,7 +94,7 @@ struct WidgetHeader: View {
     private var progressText: String {
         let shownTasks = days.flatMap { day in entry.plan.tasks(onDay: Days.key(for: day)) }
         let doneCount = shownTasks.filter { task in task.isDone }.count
-        return "\(doneCount)/\(shownTasks.count) bitti"
+        return "\(doneCount)/\(shownTasks.count) done"
     }
 }
 

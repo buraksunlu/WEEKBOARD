@@ -18,14 +18,14 @@ struct WeekboardApp: App {
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1280, height: 760)
         .commands {
-            // Tek pencereli uygulama: "Yeni Pencere" (⌘N) kaldırılır, ⌘N "+ EKLE" sayfasını açar.
+            // Tek pencereli uygulama: "Yeni Pencere" (⌘N) kaldırılır, ⌘N "+ ADD" sayfasını açar.
             CommandGroup(replacing: .newItem) {}
-            CommandMenu("Hafta") {
-                Button("Önceki hafta") { model.showWeek(offsetBy: -1) }
+            CommandMenu("Week") {
+                Button("Previous week") { model.showWeek(offsetBy: -1) }
                     .keyboardShortcut(.leftArrow, modifiers: .command)
-                Button("Bu hafta") { model.showWeek(containing: Date()) }
+                Button("This week") { model.showWeek(containing: Date()) }
                     .keyboardShortcut("t", modifiers: .command)
-                Button("Sonraki hafta") { model.showWeek(offsetBy: 1) }
+                Button("Next week") { model.showWeek(offsetBy: 1) }
                     .keyboardShortcut(.rightArrow, modifiers: .command)
             }
         }

@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Weekboard'ı derler, /Applications'a kurar ve açar.
-# Kod değiştikten sonra güncel sürümü denemek için: ./kur.sh
+# Kod değiştikten sonra güncel sürümü denemek için: ./install.sh
 
 set -e
 cd "$(dirname "$0")"
@@ -16,4 +16,4 @@ sleep 1
 rm -rf /Applications/Weekboard.app
 cp -R build/Build/Products/Release/Weekboard.app /Applications/
 open /Applications/Weekboard.app
-echo "Weekboard kuruldu ve açıldı."
+echo "Weekboard installed and opened."

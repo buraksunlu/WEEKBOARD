@@ -116,7 +116,7 @@ final class PlanModel: ObservableObject {
     func addProject() {
         let usedColorCount = plan.projects.count
         let colorHex = PlanData.colorPalette[usedColorCount % PlanData.colorPalette.count]
-        plan.projects.append(Project(name: "Yeni proje", colorHex: colorHex))
+        plan.projects.append(Project(name: "New project", colorHex: colorHex))
         saveSoon()
     }
 

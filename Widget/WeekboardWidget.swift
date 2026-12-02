@@ -177,7 +177,7 @@ struct WidgetDayColumn: View {
 
         VStack(spacing: 0) {
             ForEach(tasksOfDay.prefix(visibleCount)) { task in
-                ruledRow(WidgetTaskRow(task: task, color: plan.color(for: task)))
+                ruledRow(WidgetTaskRow(task: task, title: plan.displayTitle(for: task), color: plan.color(for: task)))
             }
             if hiddenCount > 0 {
                 ruledRow(Text("+\(hiddenCount)")
@@ -208,6 +208,8 @@ struct WidgetDayColumn: View {
 
 struct WidgetTaskRow: View {
     let task: PlanTask
+    /// Ekranda görünen ad; projeden eklenen işte projenin adı.
+    let title: String
     let color: Color
 
     var body: some View {
@@ -215,7 +217,7 @@ struct WidgetTaskRow: View {
         Button(intent: ToggleTaskIntent(taskID: task.id.uuidString)) {
             HStack(spacing: 4) {
                 TaskCheckbox(isDone: task.isDone, color: color, size: 8)
-                Text(task.title)
+                Text(title)
                     .font(.system(size: 10, weight: .medium))
                     .lineLimit(1)
                     .strikethrough(task.isDone)

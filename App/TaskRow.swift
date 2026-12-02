@@ -33,7 +33,7 @@ struct TaskRow: View {
     }
 
     private var title: some View {
-        Text(task.title)
+        Text(model.plan.displayTitle(for: task))
             .font(.system(size: 12, weight: .medium))
             .lineLimit(1)
             .truncationMode(.tail)

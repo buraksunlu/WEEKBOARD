@@ -62,6 +62,14 @@ final class PlanModel: ObservableObject {
         saveSoon()
     }
 
+    /// İşi ya da projeyi birden çok güne ekler (gün hücresindeki liste ve üst bardaki aralık ekranı).
+    @discardableResult
+    func addTask(title: String, projectID: UUID?, onDays days: [Date]) -> Int {
+        let addedCount = plan.addTask(title: title, projectID: projectID, onDays: days)
+        if addedCount > 0 { saveSoon() }
+        return addedCount
+    }
+
     func updateTask(_ editedTask: PlanTask) {
         guard let index = plan.tasks.firstIndex(where: { task in task.id == editedTask.id }) else { return }
         if plan.tasks[index] == editedTask { return }

@@ -51,7 +51,9 @@ struct TaskEditor: View {
 
     private var detailsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TextField("Başlık", text: draftBinding.title)
+            // Projeden eklenen işin başlığı boştur; yer tutucu olarak projenin adı görünür.
+            TextField("Başlık", text: draftBinding.title,
+                      prompt: Text(model.plan.displayTitle(for: draftBinding.wrappedValue)))
                 .textFieldStyle(.plain)
                 .font(.title3.weight(.semibold))
             Picker("Proje", selection: draftBinding.projectID) {

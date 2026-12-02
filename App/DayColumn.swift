@@ -1,5 +1,6 @@
 // Tablonun bir günü: üstte sabit duran gün başlığı (DayHeaderCell), altında o günün satırları (DayColumn).
 // Satırlar sırayla: işler, bir "İş ekle" satırı, sonra tabloyu dolduran boş çizgili satırlar.
+// "İş ekle" satırındaki artı, projelerden ve son işlerden hazır seçim listesini açar.
 // Başka günden sürüklenen iş bu sütuna bırakılınca bu güne taşınır.
 
 import SwiftUI
@@ -56,6 +57,7 @@ struct DayColumn: View {
     @EnvironmentObject private var model: PlanModel
     @State private var newTaskTitle = ""
     @State private var isDropTargeted = false
+    @State private var isShowingQuickPick = false
 
     private var isToday: Bool { Days.isToday(day) }
 
@@ -97,14 +99,33 @@ struct DayColumn: View {
 
     private var quickAddField: some View {
         HStack(spacing: 6) {
-            Image(systemName: "plus")
-                .foregroundStyle(Theme.dimText)
+            quickPickButton
             TextField("", text: $newTaskTitle,
                       prompt: Text("İş ekle").foregroundStyle(Theme.dimText))
                 .textFieldStyle(.plain)
                 .onSubmit(addTask)
         }
         .font(.system(size: 12))
+    }
+
+    /// Artı: projelerden ve son işlerden hazır seçim listesini açar.
+    private var quickPickButton: some View {
+        Button {
+            isShowingQuickPick = true
+        } label: {
+            Image(systemName: "plus")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(isShowingQuickPick ? Theme.accent : Theme.dimText)
+                .frame(width: 16, height: 16)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Projelerden ya da son işlerden seç")
+        .popover(isPresented: $isShowingQuickPick, arrowEdge: .bottom) {
+            QuickPickList(day: day) { isShowingQuickPick = false }
+                .environmentObject(model)
+                .preferredColorScheme(.dark)
+        }
     }
 
     private func addTask() {

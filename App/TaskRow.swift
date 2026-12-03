@@ -14,7 +14,8 @@ struct TaskRow: View {
     private var project: Project? { model.plan.project(withID: task.projectID) }
 
     var body: some View {
-        HStack(spacing: 8) {
+        // Spacing is 4 because the done button carries 4 pt of extra click area on its right.
+        HStack(spacing: 4) {
             doneButton
             title
             Spacer(minLength: 0)
@@ -46,6 +47,12 @@ struct TaskRow: View {
             model.toggleDone(taskID: task.id)
         } label: {
             TaskCheckbox(isDone: task.isDone, color: projectColor, size: 11)
+                // A wider click area than the 11 pt box, so a slightly missed click does not open the editor.
+                .padding(.vertical, 6)
+                .padding(.trailing, 4)
+                // The empty box is filled with clear, which SwiftUI does not count as clickable;
+                // without this, clicks inside it fall through to the row and open the editor.
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

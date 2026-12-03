@@ -46,6 +46,12 @@ final class DaysTests: XCTestCase {
         XCTAssertEqual(Days.monthAndYearFormatter.string(from: day("2026-12-03")), "December 2026")
     }
 
+    func testGoToDateFieldUsesTwoDigits() throws {
+        XCTAssertEqual(day("2026-12-07").formatted(Days.zeroPaddedDateStyle), "12/07/2026")
+        let typedDate = try Days.zeroPaddedDateStyle.parseStrategy.parse("1/5/2027")
+        XCTAssertEqual(Days.key(for: typedDate), "2027-01-05")
+    }
+
     func testUppercaseUsesEnglishRules() {
         // Türkçe kuralla "i" → "İ" olurdu; İngilizce arayüzde "I" olmalı.
         XCTAssertEqual(Theme.uppercase("this week"), "THIS WEEK")

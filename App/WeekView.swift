@@ -219,12 +219,13 @@ struct WeekView: View {
             get: { model.calendarMode == .week ? model.visibleWeekStart : model.visibleMonthStart },
             set: { newDate in model.jump(to: newDate) }
         )
-        return DatePicker("", selection: selectedDate, displayedComponents: .date)
+        // A text field instead of DatePicker: DatePicker cannot take a custom format and writes "12/ 7/2026".
+        return TextField("", value: selectedDate, format: Days.zeroPaddedDateStyle)
             .labelsHidden()
-            .datePickerStyle(.field)
+            .textFieldStyle(.roundedBorder)
+            .multilineTextAlignment(.center)
             .frame(width: 110)
-            .environment(\.locale, Days.locale)
-            .help("Go to date")
+            .help("Go to date: type MM/DD/YYYY and press Return")
     }
 
     /// Bir projeyi ya da işi tarih aralığındaki günlere toplu ekleme sayfasını açar.

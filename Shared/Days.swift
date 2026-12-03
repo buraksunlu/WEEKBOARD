@@ -104,6 +104,12 @@ enum Days {
     static let fullDateFormatter = makeFormatter("MMM d, yyyy")        // Dec 6, 2026
     static let monthAndYearFormatter = makeFormatter("MMMM yyyy")      // December 2026
 
+    /// Example: "12/07/2026". Month and day always have two digits; it can also read what the user types.
+    static let zeroPaddedDateStyle = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
+        .month(.twoDigits)
+        .day(.twoDigits)
+        .year()
+
     /// Örnek: "1 day", "21 days".
     static func dayCountText(_ count: Int) -> String {
         if count == 1 { return "1 day" }

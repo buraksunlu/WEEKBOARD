@@ -52,10 +52,10 @@ struct QuickPickList: View {
         return text.localizedCaseInsensitiveContains(searchText)
     }
 
-    /// Enter: yazılan ad, üst bardaki "Yeni işler" projesiyle yeni iş olur (satırdaki hızlı eklemeyle aynı).
+    /// Enter: the typed name becomes a new task without a project (same as the row's quick add).
     private func addTypedTask() {
         if searchText.trimmingCharacters(in: .whitespaces).isEmpty { return }
-        model.addTask(title: searchText, projectID: model.activeProjectID, onDays: [day])
+        model.addTask(title: searchText, projectID: nil, onDays: [day])
         onFinish()
     }
 

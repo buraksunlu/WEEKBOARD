@@ -10,8 +10,6 @@ import WidgetKit
 final class PlanModel: ObservableObject {
     @Published var plan: PlanData
     @Published var visibleWeekStart: Date
-    /// Hızlı eklemede ("İş ekle" kutusu) yeni işin bağlanacağı proje.
-    @Published var activeProjectID: UUID?
 
     private let storage = PlanStorage.shared
     private var lastKnownFileDate: Date?
@@ -22,7 +20,6 @@ final class PlanModel: ObservableObject {
         let loadedPlan = storage.load()
         plan = loadedPlan
         visibleWeekStart = Days.startOfWeek(containing: Date())
-        activeProjectID = loadedPlan.projects.first?.id
         lastKnownFileDate = storage.lastModified()
         startWatchingFile()
     }
@@ -56,7 +53,7 @@ final class PlanModel: ObservableObject {
         if cleanTitle.isEmpty { return }
         let dayKey = Days.key(for: day)
         let newTask = PlanTask(title: cleanTitle, dayKey: dayKey,
-                               projectID: activeProjectID,
+                               projectID: nil,
                                sortOrder: plan.nextSortOrder(onDay: dayKey))
         plan.tasks.append(newTask)
         saveSoon()
@@ -128,9 +125,6 @@ final class PlanModel: ObservableObject {
 
     func deleteProject(projectID: UUID) {
         plan.deleteProject(projectID: projectID)
-        if activeProjectID == projectID {
-            activeProjectID = plan.projects.first?.id
-        }
         saveSoon()
     }
 

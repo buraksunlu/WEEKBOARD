@@ -81,7 +81,6 @@ struct WeekView: View {
         HStack(alignment: .bottom, spacing: 16) {
             weekTitle
             Spacer()
-            activeProjectPicker
             weekNavigation
             jumpToDatePicker
             projectsButton
@@ -109,17 +108,6 @@ struct WeekView: View {
         if weekTasks.isEmpty { return "No tasks this week yet" }
         let doneCount = weekTasks.filter { task in task.isDone }.count
         return "\(doneCount) of \(weekTasks.count) tasks done"
-    }
-
-    private var activeProjectPicker: some View {
-        Picker("New tasks:", selection: $model.activeProjectID) {
-            Text("No project").tag(UUID?.none)
-            ForEach(model.plan.projects) { project in
-                Text(project.name).tag(UUID?.some(project.id))
-            }
-        }
-        .frame(width: 220)
-        .help("Tasks typed into an 'Add task' row go to this project.")
     }
 
     private var weekNavigation: some View {

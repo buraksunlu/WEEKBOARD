@@ -1,4 +1,4 @@
-// Uygulamanın giriş noktası: pencereyi açar ve menüye hafta gezinme kısayollarını ekler.
+// Uygulamanın giriş noktası: pencereyi açar ve menüye hafta/ay gezinme kısayollarını ekler.
 
 import SwiftUI
 
@@ -20,12 +20,18 @@ struct WeekboardApp: App {
         .commands {
             // Tek pencereli uygulama: "Yeni Pencere" (⌘N) kaldırılır, ⌘N "+ ADD" sayfasını açar.
             CommandGroup(replacing: .newItem) {}
-            CommandMenu("Week") {
-                Button("Previous week") { model.showWeek(offsetBy: -1) }
+            // Arrows and Today move by a week or a month, depending on the mode on screen.
+            CommandMenu("Go") {
+                Button("Week") { model.switchMode(to: .week) }
+                    .keyboardShortcut("1", modifiers: .command)
+                Button("Month") { model.switchMode(to: .month) }
+                    .keyboardShortcut("2", modifiers: .command)
+                Divider()
+                Button("Previous") { model.showPrevious() }
                     .keyboardShortcut(.leftArrow, modifiers: .command)
-                Button("This week") { model.showWeek(containing: Date()) }
+                Button("Today") { model.showToday() }
                     .keyboardShortcut("t", modifiers: .command)
-                Button("Next week") { model.showWeek(offsetBy: 1) }
+                Button("Next") { model.showNext() }
                     .keyboardShortcut(.rightArrow, modifiers: .command)
             }
         }

@@ -1,5 +1,6 @@
 // Ana ekran: üstte hafta başlığı, gezinme ve "+ ADD" (aralığa ekleme), altında haftanın tablosu.
 // Tabloda gün başlıkları sabit durur; altındaki satırlar 7 gün boyunca hizalıdır ve birlikte kayar.
+// In month mode the same top bar stays and the month calendar (MonthView) replaces the table.
 
 import SwiftUI
 
@@ -14,8 +15,12 @@ struct WeekView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            dayHeaderRow
-            tableBody
+            switch model.calendarMode {
+            case .week:
+                weekTable
+            case .month:
+                MonthView()
+            }
         }
         .foregroundStyle(Theme.text)
         .background(Theme.background.ignoresSafeArea())
@@ -31,6 +36,30 @@ struct WeekView: View {
     }
 
     // MARK: - Tablo
+
+    private var weekTable: some View {
+        VStack(spacing: 0) {
+            dayHeaderRow
+            tableBody
+        }
+        .overlay { todayColumnGlow }
+    }
+
+    /// Draws the glowing frame around today's whole column (header and rows), if today is in this week.
+    private var todayColumnGlow: some View {
+        GeometryReader { geometry in
+            let dayCount = model.visibleDays.count
+            if let todayIndex = model.visibleDays.firstIndex(where: { day in Days.isToday(day) }) {
+                // Columns share the width equally, with a 1 pt divider between each pair.
+                let dividerWidth = CGFloat(dayCount - 1)
+                let columnWidth = (geometry.size.width - dividerWidth) / CGFloat(dayCount)
+                TodayGlow()
+                    .frame(width: columnWidth, height: geometry.size.height)
+                    .offset(x: CGFloat(todayIndex) * (columnWidth + 1))
+            }
+        }
+        .allowsHitTesting(false)
+    }
 
     private var dayHeaderRow: some View {
         HStack(spacing: 0) {
@@ -81,6 +110,7 @@ struct WeekView: View {
         HStack(alignment: .bottom, spacing: 16) {
             weekTitle
             Spacer()
+            modeSwitcher
             weekNavigation
             jumpToDatePicker
             projectsButton
@@ -93,41 +123,101 @@ struct WeekView: View {
 
     private var weekTitle: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(Theme.uppercase(Days.weekTitle(startingFrom: model.visibleWeekStart)))
+            Text(Theme.uppercase(titleText))
                 .font(Theme.headline(size: 34))
-            Text(Theme.uppercase("Weekboard · \(weekProgressText)"))
+            Text(Theme.uppercase("Weekboard · \(progressText)"))
                 .font(.system(size: 11, weight: .semibold))
                 .tracking(1.5)
                 .foregroundStyle(Theme.dimText)
         }
     }
 
-    /// Örnek: "5 of 12 tasks done".
-    private var weekProgressText: String {
-        let weekTasks = model.visibleDays.flatMap { day in model.tasks(on: day) }
-        if weekTasks.isEmpty { return "No tasks this week yet" }
-        let doneCount = weekTasks.filter { task in task.isDone }.count
-        return "\(doneCount) of \(weekTasks.count) tasks done"
+    /// Example: "Nov 30 – Dec 6, 2026" in week mode, "December 2026" in month mode.
+    private var titleText: String {
+        switch model.calendarMode {
+        case .week:
+            return Days.weekTitle(startingFrom: model.visibleWeekStart)
+        case .month:
+            return Days.monthAndYearFormatter.string(from: model.visibleMonthStart)
+        }
+    }
+
+    /// Example: "5 of 12 tasks done" for the week or month on screen.
+    private var progressText: String {
+        let shownTasks = shownDays.flatMap { day in model.tasks(on: day) }
+        if shownTasks.isEmpty { return "No tasks this \(periodName) yet" }
+        let doneCount = shownTasks.filter { task in task.isDone }.count
+        return "\(doneCount) of \(shownTasks.count) tasks done"
+    }
+
+    /// The days the progress counts: the week's 7 days, or only the month's own days (not the faded neighbours).
+    private var shownDays: [Date] {
+        switch model.calendarMode {
+        case .week:
+            return model.visibleDays
+        case .month:
+            return Days.daysOfMonth(containing: model.visibleMonthStart)
+        }
+    }
+
+    private var periodName: String {
+        switch model.calendarMode {
+        case .week:
+            return "week"
+        case .month:
+            return "month"
+        }
+    }
+
+    /// WEEK | MONTH: the selected one is orange and underlined.
+    private var modeSwitcher: some View {
+        HStack(spacing: 12) {
+            modeButton(title: "WEEK", mode: .week)
+            modeButton(title: "MONTH", mode: .month)
+        }
+    }
+
+    private func modeButton(title: String, mode: CalendarMode) -> some View {
+        let isSelected = model.calendarMode == mode
+        return Button(title) { model.switchMode(to: mode) }
+            .buttonStyle(.plain)
+            .font(.system(size: 12, weight: .heavy))
+            .foregroundStyle(isSelected ? Theme.accent : Theme.dimText)
+            .padding(.bottom, 3)
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill(Theme.accent)
+                    .frame(height: 2)
+                    .opacity(isSelected ? 1 : 0)
+            }
     }
 
     private var weekNavigation: some View {
         HStack(spacing: 12) {
-            Button { model.showWeek(offsetBy: -1) } label: { Image(systemName: "chevron.left") }
-                .help("Previous week")
-            Button("TODAY") { model.showWeek(containing: Date()) }
-            Button { model.showWeek(offsetBy: 1) } label: { Image(systemName: "chevron.right") }
-                .help("Next week")
+            Button { model.showPrevious() } label: { Image(systemName: "chevron.left") }
+                .help("Previous \(periodName)")
+            todayButton
+            Button { model.showNext() } label: { Image(systemName: "chevron.right") }
+                .help("Next \(periodName)")
         }
         .buttonStyle(.plain)
         .font(.system(size: 12, weight: .heavy))
         .foregroundStyle(Theme.accent)
     }
 
+    /// Dim and inactive while today is already on screen; orange once you move away, as a way back.
+    private var todayButton: some View {
+        Button("TODAY") { model.showToday() }
+            .foregroundStyle(model.isShowingToday ? Theme.dimText.opacity(0.6) : Theme.accent)
+            .disabled(model.isShowingToday)
+            .help(model.isShowingToday ? "You are viewing today" : "Back to today")
+    }
+
     /// Takvimden bir tarih seçince o haftaya atlar.
     private var jumpToDatePicker: some View {
         let selectedDate = Binding<Date>(
-            get: { model.visibleWeekStart },
-            set: { newDate in model.showWeek(containing: newDate) }
+            get: { model.calendarMode == .week ? model.visibleWeekStart : model.visibleMonthStart },
+            set: { newDate in model.jump(to: newDate) }
         )
         return DatePicker("", selection: selectedDate, displayedComponents: .date)
             .labelsHidden()

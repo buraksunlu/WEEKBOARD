@@ -50,6 +50,43 @@ enum Days {
         calendar.isDateInToday(date)
     }
 
+    // MARK: - Month
+
+    static func startOfMonth(containing date: Date) -> Date {
+        calendar.dateInterval(of: .month, for: date)!.start
+    }
+
+    static func addMonths(_ count: Int, to date: Date) -> Date {
+        calendar.date(byAdding: .month, value: count, to: date)!
+    }
+
+    static func isSameMonth(_ firstDate: Date, _ secondDate: Date) -> Bool {
+        calendar.isDate(firstDate, equalTo: secondDate, toGranularity: .month)
+    }
+
+    /// Every day of the month that contains `date`, from the 1st to the last day.
+    static func daysOfMonth(containing date: Date) -> [Date] {
+        let firstDay = startOfMonth(containing: date)
+        let dayCount = calendar.range(of: .day, in: .month, for: firstDay)!.count
+        return (0..<dayCount).map { offset in addDays(offset, to: firstDay) }
+    }
+
+    /// The days a month calendar shows: whole Monday–Sunday weeks, from the week of the 1st
+    /// to the week of the last day. So it also holds a few days of the previous and next month.
+    static func monthGridDays(containing date: Date) -> [Date] {
+        let monthDays = daysOfMonth(containing: date)
+        let firstGridDay = startOfWeek(containing: monthDays.first!)
+        let lastGridDay = addDays(6, to: startOfWeek(containing: monthDays.last!))
+
+        var gridDays: [Date] = []
+        var currentDay = firstGridDay
+        while currentDay <= lastGridDay {
+            gridDays.append(currentDay)
+            currentDay = addDays(1, to: currentDay)
+        }
+        return gridDays
+    }
+
     // MARK: - Ekrandaki yazım
 
     private static func makeFormatter(_ format: String) -> DateFormatter {
@@ -65,6 +102,7 @@ enum Days {
     static let dayNumberFormatter = makeFormatter("d")                 // 2
     static let dayAndYearFormatter = makeFormatter("d, yyyy")          // 6, 2026
     static let fullDateFormatter = makeFormatter("MMM d, yyyy")        // Dec 6, 2026
+    static let monthAndYearFormatter = makeFormatter("MMMM yyyy")      // December 2026
 
     /// Örnek: "1 day", "21 days".
     static func dayCountText(_ count: Int) -> String {

@@ -21,6 +21,7 @@
 ## Features
 
 - **Your week as a table.** Days are columns and tasks are rows. Rows stay aligned across all seven days, and today's column is highlighted in orange.
+- **Month overview.** Switch to `MONTH` to see the whole month as a calendar, with each day's tasks in their project colors. Click a day to open its week.
 - **Put projects on days.** Click the `+` in any day to see your projects and recent tasks, then add one with a single click.
 - **Add to a date range.** Use `+ ADD` (⌘N) to place a project or task on many days at once. Pick a shortcut such as "this week", "2 weeks" or "next month", or set two dates. Turn individual weekdays (Mon…Sun) on or off. The sheet shows how many days will be filled before you confirm.
 - **Series.** Everything added to a range becomes one series. Remove it in one go with right-click → **Delete series from this day on**.
@@ -50,8 +51,9 @@
 | Shortcut | Action |
 | --- | --- |
 | ⌘N | Add to a date range |
-| ⌘← / ⌘→ | Previous / next week |
-| ⌘T | Jump back to this week |
+| ⌘1 / ⌘2 | Week / month view |
+| ⌘← / ⌘→ | Previous / next week (or month) |
+| ⌘T | Jump back to today |
 
 ## Installation
 

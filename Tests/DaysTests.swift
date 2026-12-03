@@ -24,6 +24,28 @@ final class DaysTests: XCTestCase {
         XCTAssertEqual(Days.key(for: Days.startOfWeek(containing: day("2026-12-06"))), "2026-11-30")
     }
 
+    func testMonthGridCoversWholeWeeks() {
+        // December 2026 starts on a Tuesday and ends on a Thursday.
+        let gridDays = Days.monthGridDays(containing: day("2026-12-15"))
+        XCTAssertEqual(gridDays.count, 35)
+        XCTAssertEqual(Days.key(for: gridDays.first!), "2026-11-30")
+        XCTAssertEqual(Days.key(for: gridDays.last!), "2027-01-03")
+    }
+
+    func testMonthGridCanHaveSixWeeks() {
+        // August 2026 starts on a Saturday, so it needs six rows.
+        let gridDays = Days.monthGridDays(containing: day("2026-08-10"))
+        XCTAssertEqual(gridDays.count, 42)
+        XCTAssertEqual(Days.key(for: gridDays.first!), "2026-07-27")
+    }
+
+    func testDaysOfMonthAndTitle() {
+        let februaryDays = Days.daysOfMonth(containing: day("2026-02-20"))
+        XCTAssertEqual(februaryDays.count, 28)
+        XCTAssertEqual(Days.key(for: februaryDays.first!), "2026-02-01")
+        XCTAssertEqual(Days.monthAndYearFormatter.string(from: day("2026-12-03")), "December 2026")
+    }
+
     func testUppercaseUsesEnglishRules() {
         // Türkçe kuralla "i" → "İ" olurdu; İngilizce arayüzde "I" olmalı.
         XCTAssertEqual(Theme.uppercase("this week"), "THIS WEEK")

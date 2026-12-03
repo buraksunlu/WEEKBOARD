@@ -6,10 +6,18 @@ import Foundation
 import SwiftUI
 import WidgetKit
 
+/// Which calendar the window shows: the week table or the month overview.
+enum CalendarMode {
+    case week
+    case month
+}
+
 @MainActor
 final class PlanModel: ObservableObject {
     @Published var plan: PlanData
     @Published var visibleWeekStart: Date
+    @Published var visibleMonthStart: Date
+    @Published var calendarMode: CalendarMode = .week
 
     private let storage = PlanStorage.shared
     private var lastKnownFileDate: Date?
@@ -20,6 +28,7 @@ final class PlanModel: ObservableObject {
         let loadedPlan = storage.load()
         plan = loadedPlan
         visibleWeekStart = Days.startOfWeek(containing: Date())
+        visibleMonthStart = Days.startOfMonth(containing: Date())
         lastKnownFileDate = storage.lastModified()
         startWatchingFile()
     }
@@ -44,6 +53,73 @@ final class PlanModel: ObservableObject {
 
     func showWeek(containing date: Date) {
         visibleWeekStart = Days.startOfWeek(containing: date)
+    }
+
+    // MARK: - Week / month navigation
+
+    func showPrevious() {
+        move(by: -1)
+    }
+
+    func showNext() {
+        move(by: 1)
+    }
+
+    /// Moves one week or one month, depending on the current mode.
+    private func move(by step: Int) {
+        switch calendarMode {
+        case .week:
+            showWeek(offsetBy: step)
+        case .month:
+            visibleMonthStart = Days.addMonths(step, to: visibleMonthStart)
+        }
+    }
+
+    /// Shows the given date in both modes, so switching mode later stays on the same date.
+    func jump(to date: Date) {
+        visibleWeekStart = Days.startOfWeek(containing: date)
+        visibleMonthStart = Days.startOfMonth(containing: date)
+    }
+
+    func showToday() {
+        jump(to: Date())
+    }
+
+    /// True when the week or month on screen contains today; the TODAY button dims then.
+    var isShowingToday: Bool {
+        switch calendarMode {
+        case .week:
+            return visibleWeekStart == Days.startOfWeek(containing: Date())
+        case .month:
+            return visibleMonthStart == Days.startOfMonth(containing: Date())
+        }
+    }
+
+    func switchMode(to newMode: CalendarMode) {
+        if newMode == calendarMode { return }
+        switch newMode {
+        case .month:
+            // A week that spans two months belongs to the month of its Thursday,
+            // because that month holds most of the week's days.
+            let thursday = Days.addDays(3, to: visibleWeekStart)
+            visibleMonthStart = Days.startOfMonth(containing: thursday)
+        case .week:
+            showWeek(containing: firstDayToShow(inMonthStarting: visibleMonthStart))
+        }
+        calendarMode = newMode
+    }
+
+    /// Clicking a day in the month calendar opens that day's week.
+    func openWeek(containing day: Date) {
+        showWeek(containing: day)
+        calendarMode = .week
+    }
+
+    /// Going from a month back to the week table: today's week if today is in that month, otherwise its first week.
+    private func firstDayToShow(inMonthStarting monthStart: Date) -> Date {
+        let today = Date()
+        if Days.isSameMonth(today, monthStart) { return today }
+        return monthStart
     }
 
     // MARK: - İşler

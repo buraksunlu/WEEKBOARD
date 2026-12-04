@@ -15,9 +15,8 @@ struct AddRangeSheet: View {
     @State private var selectedWeekdays: Set<Int> = Spread.everyDay
 
     /// Pazartesiden başlayan sıra; sayılar Calendar'ın hafta günü numaraları (1 = Pazar).
-    private let weekdayOrder: [(number: Int, name: String)] = [
-        (2, "Mon"), (3, "Tue"), (4, "Wed"), (5, "Thu"), (6, "Fri"), (7, "Sat"), (1, "Sun"),
-    ]
+    /// Names come from Days so they follow the chosen language ("Mon" / "Pzt").
+    private let weekdayOrder: [Int] = [2, 3, 4, 5, 6, 7, 1]
 
     private var targetDays: [Date] {
         Spread.days(from: startDate, through: endDate, weekdays: selectedWeekdays)
@@ -30,7 +29,7 @@ struct AddRangeSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
-            Text("ADD TO DATES")
+            Text(Texts.addToDatesTitle)
                 .font(Theme.headline(size: 26))
             whatSection
             whenSection
@@ -47,7 +46,7 @@ struct AddRangeSheet: View {
 
     private var whatSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("What?")
+            sectionTitle(Texts.whatQuestion)
             ChipFlow {
                 ForEach(model.plan.projects) { project in
                     ThemeChip(title: project.name, color: Color(hex: project.colorHex),
@@ -58,7 +57,7 @@ struct AddRangeSheet: View {
             }
             recentTaskChips
             TextField("", text: $newTitle,
-                      prompt: Text("Task name (leave empty to add the project itself)").foregroundStyle(Theme.dimText))
+                      prompt: Text(Texts.taskNamePrompt).foregroundStyle(Theme.dimText))
                 .textFieldStyle(.plain)
                 .font(.system(size: 13))
                 .padding(10)
@@ -72,7 +71,7 @@ struct AddRangeSheet: View {
         let recentTasks = model.plan.recentTaskSuggestions(limit: 5)
         if !recentTasks.isEmpty {
             ChipFlow {
-                Text("RECENT")
+                Text(Texts.recent)
                     .font(.system(size: 9, weight: .bold))
                     .tracking(1)
                     .foregroundStyle(Theme.dimText)
@@ -101,7 +100,7 @@ struct AddRangeSheet: View {
 
     private var whenSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("When?")
+            sectionTitle(Texts.whenQuestion)
             ChipFlow {
                 ForEach(DateRangeShortcut.allCases) { shortcut in
                     ThemeChip(title: shortcut.title, color: nil, isSelected: isShortcutSelected(shortcut)) {
@@ -135,20 +134,20 @@ struct AddRangeSheet: View {
 
     private var whichDaysSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Which days?")
+            sectionTitle(Texts.whichDaysQuestion)
             HStack(spacing: 6) {
-                ThemeChip(title: "Every day", color: nil, isSelected: selectedWeekdays == Spread.everyDay) {
+                ThemeChip(title: Texts.everyDay, color: nil, isSelected: selectedWeekdays == Spread.everyDay) {
                     selectedWeekdays = Spread.everyDay
                 }
-                ThemeChip(title: "Weekdays", color: nil, isSelected: selectedWeekdays == Spread.weekdaysOnly) {
+                ThemeChip(title: Texts.weekdays, color: nil, isSelected: selectedWeekdays == Spread.weekdaysOnly) {
                     selectedWeekdays = Spread.weekdaysOnly
                 }
             }
             HStack(spacing: 6) {
-                ForEach(weekdayOrder, id: \.number) { weekday in
-                    ThemeChip(title: weekday.name, color: nil,
-                              isSelected: selectedWeekdays.contains(weekday.number)) {
-                        toggleWeekday(weekday.number)
+                ForEach(weekdayOrder, id: \.self) { weekday in
+                    ThemeChip(title: Days.shortWeekdayName(calendarWeekday: weekday), color: nil,
+                              isSelected: selectedWeekdays.contains(weekday)) {
+                        toggleWeekday(weekday)
                     }
                 }
             }
@@ -171,9 +170,9 @@ struct AddRangeSheet: View {
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(targetDays.isEmpty ? Theme.dimText : Theme.text)
             Spacer()
-            Button("Cancel") { dismiss() }
+            Button(Texts.cancel) { dismiss() }
                 .keyboardShortcut(.cancelAction)
-            Button("ADD") { addToDays() }
+            Button(Texts.addButton) { addToDays() }
                 .keyboardShortcut(.defaultAction)
                 .disabled(!hasSomethingToAdd || targetDays.isEmpty)
         }
@@ -181,9 +180,9 @@ struct AddRangeSheet: View {
 
     /// Örnek: "THESIS → will be added to 21 days".
     private var summaryText: String {
-        if !hasSomethingToAdd { return "Pick a project or type a task name." }
-        if targetDays.isEmpty { return "No days match your selection." }
-        return "\(nameToAdd) → will be added to \(Days.dayCountText(targetDays.count))"
+        if !hasSomethingToAdd { return Texts.pickSomething }
+        if targetDays.isEmpty { return Texts.noMatchingDays }
+        return Texts.willBeAdded(name: nameToAdd, dayCount: targetDays.count)
     }
 
     private var nameToAdd: String {

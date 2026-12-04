@@ -52,18 +52,18 @@ struct TaskEditor: View {
     private var detailsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             // Projeden eklenen işin başlığı boştur; yer tutucu olarak projenin adı görünür.
-            TextField("Title", text: draftBinding.title,
+            TextField(Texts.title, text: draftBinding.title,
                       prompt: Text(model.plan.displayTitle(for: draftBinding.wrappedValue)))
                 .textFieldStyle(.plain)
                 .font(.title3.weight(.semibold))
-            Picker("Project", selection: draftBinding.projectID) {
-                Text("No project").tag(UUID?.none)
+            Picker(Texts.project, selection: draftBinding.projectID) {
+                Text(Texts.noProject).tag(UUID?.none)
                 ForEach(model.plan.projects) { project in
                     Text(project.name).tag(UUID?.some(project.id))
                 }
             }
-            Toggle("Done", isOn: draftBinding.isDone)
-            Text("Notes")
+            Toggle(Texts.doneToggle, isOn: draftBinding.isDone)
+            Text(Texts.notes)
                 .font(.caption)
                 .foregroundStyle(.secondary)
             TextEditor(text: draftBinding.note)
@@ -79,7 +79,7 @@ struct TaskEditor: View {
 
     private var spreadSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Spread")
+            Text(Texts.spread)
                 .font(.headline)
             presetButtons
             customSpreadRow
@@ -110,12 +110,12 @@ struct TaskEditor: View {
             }
             .labelsHidden()
             .frame(width: 110)
-            Text("until:")
+            Text(Texts.until)
                 .font(.caption)
             DatePicker("", selection: $customLastDay, displayedComponents: .date)
                 .labelsHidden()
                 .datePickerStyle(.field)
-            Button("Spread") { spreadCustom() }
+            Button(Texts.spread) { spreadCustom() }
         }
     }
 
@@ -133,9 +133,9 @@ struct TaskEditor: View {
         // Yayma işi seriye bağlar; taslağı da güncelleyelim ki seri bilgisi kaybolmasın.
         draft = model.task(withID: taskID)
         if addedCount == 0 {
-            spreadResultMessage = "No new days to add — the task is already on them."
+            spreadResultMessage = Texts.nothingToSpread
         } else {
-            spreadResultMessage = "Added to \(Days.dayCountText(addedCount))."
+            spreadResultMessage = Texts.addedToDays(addedCount)
         }
     }
 
@@ -143,11 +143,11 @@ struct TaskEditor: View {
 
     private var deleteButtons: some View {
         HStack {
-            Button("Delete", role: .destructive) {
+            Button(Texts.delete, role: .destructive) {
                 model.deleteTask(taskID: taskID)
             }
             if draft?.seriesID != nil {
-                Button("Delete series from this day on", role: .destructive) {
+                Button(Texts.deleteSeries, role: .destructive) {
                     model.deleteSeriesFromThisDayOn(taskID: taskID)
                 }
             }

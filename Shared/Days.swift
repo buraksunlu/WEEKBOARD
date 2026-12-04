@@ -1,15 +1,16 @@
-// Tarih yardımcıları: gün anahtarı ("yyyy-MM-dd"), hafta hesabı ve ekrandaki (İngilizce) tarih yazımı.
-// Hafta Pazartesi başlar.
+// Date helpers: the day key ("yyyy-MM-dd"), week and month math, and how dates are written
+// on screen in the chosen language (English or Turkish). Weeks start on Monday.
 
 import Foundation
 
 enum Days {
-    /// Arayüz İngilizce: gün ve ay adları, büyük harf kuralı ve tarih alanları bu dili kullanır.
-    static let locale = Locale(identifier: "en_US")
+    /// The interface language's locale: weekday and month names, date order, uppercasing and date fields use it.
+    static var locale: Locale { AppLanguage.current.locale }
 
+    // The calendar has no locale of its own: weeks start on Monday by firstWeekday,
+    // and names come from the formatters below, which follow the chosen language.
     static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.locale = locale
         calendar.firstWeekday = 2 // Pazartesi
         calendar.timeZone = .current
         return calendar
@@ -87,47 +88,62 @@ enum Days {
         return gridDays
     }
 
-    // MARK: - Ekrandaki yazım
+    // MARK: - How dates are written on screen
 
-    private static func makeFormatter(_ format: String) -> DateFormatter {
+    /// Creating a DateFormatter is slow and the table draws many dates, so each one is made once per language.
+    private static var formatterCache: [String: DateFormatter] = [:]
+
+    /// A formatter for the current language. The template only lists the fields;
+    /// the language decides their order: "MMMd" gives "Dec 7" in English and "7 Ara" in Turkish.
+    private static func formatter(template: String) -> DateFormatter {
+        let cacheKey = "\(AppLanguage.current.rawValue) \(template)"
+        if let cachedFormatter = formatterCache[cacheKey] { return cachedFormatter }
+
         let formatter = DateFormatter()
         formatter.locale = locale
         formatter.calendar = calendar
-        formatter.dateFormat = format
+        formatter.setLocalizedDateFormatFromTemplate(template)
+        formatterCache[cacheKey] = formatter
         return formatter
     }
 
-    static let shortWeekdayFormatter = makeFormatter("EEE")           // Wed
-    static let dayAndMonthFormatter = makeFormatter("MMM d")           // Dec 2
-    static let dayNumberFormatter = makeFormatter("d")                 // 2
-    static let dayAndYearFormatter = makeFormatter("d, yyyy")          // 6, 2026
-    static let fullDateFormatter = makeFormatter("MMM d, yyyy")        // Dec 6, 2026
-    static let monthAndYearFormatter = makeFormatter("MMMM yyyy")      // December 2026
+    static var shortWeekdayFormatter: DateFormatter { formatter(template: "EEE") }     // Wed / Çar
+    static var dayAndMonthFormatter: DateFormatter { formatter(template: "MMMd") }     // Dec 2 / 2 Ara
+    static var dayNumberFormatter: DateFormatter { formatter(template: "d") }          // 2
+    static var fullDateFormatter: DateFormatter { formatter(template: "yMMMd") }       // Dec 6, 2026 / 6 Ara 2026
+    static var monthAndYearFormatter: DateFormatter { formatter(template: "MMMMy") }   // December 2026 / Aralık 2026
 
-    /// Example: "12/07/2026". Month and day always have two digits; it can also read what the user types.
-    static let zeroPaddedDateStyle = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
-        .month(.twoDigits)
-        .day(.twoDigits)
-        .year()
-
-    /// Örnek: "1 day", "21 days".
-    static func dayCountText(_ count: Int) -> String {
-        if count == 1 { return "1 day" }
-        return "\(count) days"
+    /// Short weekday name from Calendar's weekday number (1 = Sunday … 7 = Saturday): "Mon" / "Pzt".
+    static func shortWeekdayName(calendarWeekday: Int) -> String {
+        shortWeekdayFormatter.shortWeekdaySymbols[calendarWeekday - 1]
     }
 
-    /// Örnek: "Nov 30 – Dec 6, 2026" ya da "Dec 7 – 13, 2026" (ay aynıysa ikinci kez yazılmaz).
+    /// Example: "12/07/2026" in English, "07.12.2026" in Turkish. Month and day always have two digits;
+    /// it can also read what the user types, with or without the zeros.
+    static var zeroPaddedDateStyle: Date.FormatStyle {
+        Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
+            .month(.twoDigits)
+            .day(.twoDigits)
+            .year()
+    }
+
+    /// The month is written only once when the whole week is in one month.
+    /// English: "Dec 7 – 13, 2026" or "Nov 30 – Dec 6, 2026".
+    /// Turkish: "7 – 13 Ara 2026" or "30 Kas – 6 Ara 2026".
     static func weekTitle(startingFrom monday: Date) -> String {
         let sunday = addDays(6, to: monday)
-        let mondayMonth = calendar.component(.month, from: monday)
-        let sundayMonth = calendar.component(.month, from: sunday)
-
-        let rightSide: String
-        if mondayMonth == sundayMonth {
-            rightSide = dayAndYearFormatter.string(from: sunday)
-        } else {
-            rightSide = fullDateFormatter.string(from: sunday)
+        let fullSunday = fullDateFormatter.string(from: sunday)
+        if !isSameMonth(monday, sunday) {
+            return "\(dayAndMonthFormatter.string(from: monday)) – \(fullSunday)"
         }
-        return "\(dayAndMonthFormatter.string(from: monday)) – \(rightSide)"
+
+        switch AppLanguage.current {
+        case .english:
+            let sundayNumber = dayNumberFormatter.string(from: sunday)
+            let year = calendar.component(.year, from: sunday)
+            return "\(dayAndMonthFormatter.string(from: monday)) – \(sundayNumber), \(year)"
+        case .turkish:
+            return "\(dayNumberFormatter.string(from: monday)) – \(fullSunday)"
+        }
     }
 }

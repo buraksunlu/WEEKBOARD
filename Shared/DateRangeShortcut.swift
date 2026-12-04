@@ -14,11 +14,11 @@ enum DateRangeShortcut: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .thisWeek: return "This week"
-        case .nextWeek: return "Next week"
-        case .twoWeeks: return "2 weeks"
-        case .thisMonth: return "This month"
-        case .nextMonth: return "Next month"
+        case .thisWeek: return Texts.thisWeek
+        case .nextWeek: return Texts.nextWeekShortcut
+        case .twoWeeks: return Texts.twoWeeks
+        case .thisMonth: return Texts.thisMonth
+        case .nextMonth: return Texts.nextMonthShortcut
         }
     }
 

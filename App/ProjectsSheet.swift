@@ -8,7 +8,7 @@ struct ProjectsSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Projects")
+            Text(Texts.projects)
                 .font(.title2.bold())
             List {
                 ForEach(model.plan.projects) { project in
@@ -20,10 +20,10 @@ struct ProjectsSheet: View {
                 Button {
                     model.addProject()
                 } label: {
-                    Label("Add project", systemImage: "plus")
+                    Label(Texts.addProject, systemImage: "plus")
                 }
                 Spacer()
-                Button("Done") { dismiss() }
+                Button(Texts.doneButton) { dismiss() }
                     .keyboardShortcut(.defaultAction)
             }
         }
@@ -40,7 +40,7 @@ private struct ProjectRow: View {
     var body: some View {
         HStack(spacing: 10) {
             colorMenu
-            TextField("Project name", text: nameBinding)
+            TextField(Texts.projectName, text: nameBinding)
                 .textFieldStyle(.plain)
             Spacer()
             Button(role: .destructive) {
@@ -49,7 +49,7 @@ private struct ProjectRow: View {
                 Image(systemName: "trash")
             }
             .buttonStyle(.borderless)
-            .help("Delete project (its tasks stay, without a project)")
+            .help(Texts.deleteProjectHelp)
         }
         .padding(.vertical, 3)
     }

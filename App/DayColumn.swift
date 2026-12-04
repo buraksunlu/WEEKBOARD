@@ -101,7 +101,7 @@ struct DayColumn: View {
         HStack(spacing: 6) {
             quickPickButton
             TextField("", text: $newTaskTitle,
-                      prompt: Text("Add task").foregroundStyle(Theme.dimText))
+                      prompt: Text(Texts.addTask).foregroundStyle(Theme.dimText))
                 .textFieldStyle(.plain)
                 .onSubmit(addTask)
         }
@@ -120,7 +120,7 @@ struct DayColumn: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Pick from projects or recent tasks")
+        .help(Texts.quickPickHelp)
         .popover(isPresented: $isShowingQuickPick, arrowEdge: .bottom) {
             QuickPickList(day: day) { isShowingQuickPick = false }
                 .environmentObject(model)

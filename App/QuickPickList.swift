@@ -39,7 +39,7 @@ struct QuickPickList: View {
 
     private var searchField: some View {
         TextField("", text: $searchText,
-                  prompt: Text("Search or type a new task…").foregroundStyle(Theme.dimText))
+                  prompt: Text(Texts.searchPrompt).foregroundStyle(Theme.dimText))
             .textFieldStyle(.plain)
             .font(.system(size: 13))
             .focused($isSearchFocused)
@@ -68,7 +68,7 @@ struct QuickPickList: View {
     @ViewBuilder
     private var projectSection: some View {
         if !matchingProjects.isEmpty {
-            sectionTitle("Projects")
+            sectionTitle(Texts.projects)
             ForEach(matchingProjects) { project in
                 QuickPickRow(title: project.name,
                              color: Color(hex: project.colorHex),
@@ -95,7 +95,7 @@ struct QuickPickList: View {
     @ViewBuilder
     private var suggestionSection: some View {
         if !matchingSuggestions.isEmpty {
-            sectionTitle("Recent tasks")
+            sectionTitle(Texts.recentTasks)
             ForEach(matchingSuggestions) { task in
                 QuickPickRow(title: task.title,
                              color: model.plan.color(for: task),
@@ -118,7 +118,7 @@ struct QuickPickList: View {
     @ViewBuilder
     private var emptyMessage: some View {
         if matchingProjects.isEmpty && matchingSuggestions.isEmpty {
-            Text(searchText.isEmpty ? "No projects or tasks yet." : "Press Enter to add \"\(searchText)\".")
+            Text(searchText.isEmpty ? Texts.nothingYet : Texts.pressEnterToAdd(searchText))
                 .font(.system(size: 11))
                 .foregroundStyle(Theme.dimText)
                 .padding(6)
@@ -170,6 +170,6 @@ private struct QuickPickRow: View {
         .disabled(isAlreadyOnDay)
         .opacity(isAlreadyOnDay ? 0.45 : 1)
         .onHover { hovering in isHovered = hovering }
-        .help(isAlreadyOnDay ? "Already on this day" : "Add to this day")
+        .help(isAlreadyOnDay ? Texts.alreadyOnDay : Texts.addToThisDay)
     }
 }

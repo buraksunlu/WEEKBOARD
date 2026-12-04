@@ -108,7 +108,7 @@ struct MonthDayCell: View {
                 MonthTaskLine(task: task)
             }
             if hiddenCount > 0 {
-                Text("+\(hiddenCount) more")
+                Text(Texts.moreTasks(hiddenCount))
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(Theme.dimText)
                     .frame(height: MonthDayCell.taskLineHeight)
@@ -124,7 +124,7 @@ struct MonthDayCell: View {
         }
         .contentShape(Rectangle())
         .onTapGesture { model.openWeek(containing: day) }
-        .help("Open this week")
+        .help(Texts.openThisWeek)
     }
 
     /// How many task lines fit in the box. If not all of them fit, one line is kept for "+N more".

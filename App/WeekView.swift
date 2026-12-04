@@ -145,9 +145,18 @@ struct WeekView: View {
     /// Example: "5 of 12 tasks done" for the week or month on screen.
     private var progressText: String {
         let shownTasks = shownDays.flatMap { day in model.tasks(on: day) }
-        if shownTasks.isEmpty { return "No tasks this \(periodName) yet" }
+        if shownTasks.isEmpty { return noTasksText }
         let doneCount = shownTasks.filter { task in task.isDone }.count
-        return "\(doneCount) of \(shownTasks.count) tasks done"
+        return Texts.tasksDone(doneCount: doneCount, totalCount: shownTasks.count)
+    }
+
+    private var noTasksText: String {
+        switch model.calendarMode {
+        case .week:
+            return Texts.noTasksThisWeek
+        case .month:
+            return Texts.noTasksThisMonth
+        }
     }
 
     /// The days the progress counts: the week's 7 days, or only the month's own days (not the faded neighbours).
@@ -160,20 +169,29 @@ struct WeekView: View {
         }
     }
 
-    private var periodName: String {
+    private var previousHelp: String {
         switch model.calendarMode {
         case .week:
-            return "week"
+            return Texts.previousWeek
         case .month:
-            return "month"
+            return Texts.previousMonth
+        }
+    }
+
+    private var nextHelp: String {
+        switch model.calendarMode {
+        case .week:
+            return Texts.nextWeek
+        case .month:
+            return Texts.nextMonth
         }
     }
 
     /// WEEK | MONTH: the selected one is orange and underlined.
     private var modeSwitcher: some View {
         HStack(spacing: 12) {
-            modeButton(title: "WEEK", mode: .week)
-            modeButton(title: "MONTH", mode: .month)
+            modeButton(title: Texts.weekMode, mode: .week)
+            modeButton(title: Texts.monthMode, mode: .month)
         }
     }
 
@@ -195,10 +213,10 @@ struct WeekView: View {
     private var weekNavigation: some View {
         HStack(spacing: 12) {
             Button { model.showPrevious() } label: { Image(systemName: "chevron.left") }
-                .help("Previous \(periodName)")
+                .help(previousHelp)
             todayButton
             Button { model.showNext() } label: { Image(systemName: "chevron.right") }
-                .help("Next \(periodName)")
+                .help(nextHelp)
         }
         .buttonStyle(.plain)
         .font(.system(size: 12, weight: .heavy))
@@ -207,10 +225,10 @@ struct WeekView: View {
 
     /// Dim and inactive while today is already on screen; orange once you move away, as a way back.
     private var todayButton: some View {
-        Button("TODAY") { model.showToday() }
+        Button(Texts.todayButton) { model.showToday() }
             .foregroundStyle(model.isShowingToday ? Theme.dimText.opacity(0.6) : Theme.accent)
             .disabled(model.isShowingToday)
-            .help(model.isShowingToday ? "You are viewing today" : "Back to today")
+            .help(model.isShowingToday ? Texts.viewingToday : Texts.backToToday)
     }
 
     /// Takvimden bir tarih seçince o haftaya atlar.
@@ -225,7 +243,7 @@ struct WeekView: View {
             .textFieldStyle(.roundedBorder)
             .multilineTextAlignment(.center)
             .frame(width: 110)
-            .help("Go to date: type MM/DD/YYYY and press Return")
+            .help(Texts.goToDateHelp)
     }
 
     /// Bir projeyi ya da işi tarih aralığındaki günlere toplu ekleme sayfasını açar.
@@ -233,7 +251,7 @@ struct WeekView: View {
         Button {
             isShowingAddRange = true
         } label: {
-            Label("ADD", systemImage: "plus")
+            Label(Texts.addButton, systemImage: "plus")
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(Theme.accent)
@@ -242,14 +260,14 @@ struct WeekView: View {
         .buttonStyle(.plain)
         .font(.system(size: 12, weight: .heavy))
         .keyboardShortcut("n", modifiers: .command)
-        .help("Add to a date range (⌘N)")
+        .help(Texts.addRangeHelp)
     }
 
     private var projectsButton: some View {
         Button {
             isShowingProjects = true
         } label: {
-            Label("PROJECTS", systemImage: "folder")
+            Label(Texts.projectsButton, systemImage: "folder")
         }
         .buttonStyle(.plain)
         .font(.system(size: 12, weight: .heavy))

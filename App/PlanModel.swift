@@ -18,6 +18,10 @@ final class PlanModel: ObservableObject {
     @Published var visibleWeekStart: Date
     @Published var visibleMonthStart: Date
     @Published var calendarMode: CalendarMode = .week
+    /// The interface language. Picking another one saves it and redraws the app and the widget.
+    @Published var language: AppLanguage {
+        didSet { applyLanguage() }
+    }
 
     private let storage = PlanStorage.shared
     private var lastKnownFileDate: Date?
@@ -29,6 +33,8 @@ final class PlanModel: ObservableObject {
         plan = loadedPlan
         visibleWeekStart = Days.startOfWeek(containing: Date())
         visibleMonthStart = Days.startOfMonth(containing: Date())
+        language = LanguageStorage.load()
+        AppLanguage.current = language
         lastKnownFileDate = storage.lastModified()
         startWatchingFile()
     }
@@ -189,7 +195,7 @@ final class PlanModel: ObservableObject {
     func addProject() {
         let usedColorCount = plan.projects.count
         let colorHex = PlanData.colorPalette[usedColorCount % PlanData.colorPalette.count]
-        plan.projects.append(Project(name: "New project", colorHex: colorHex))
+        plan.projects.append(Project(name: Texts.newProject, colorHex: colorHex))
         saveSoon()
     }
 
@@ -202,6 +208,14 @@ final class PlanModel: ObservableObject {
     func deleteProject(projectID: UUID) {
         plan.deleteProject(projectID: projectID)
         saveSoon()
+    }
+
+    // MARK: - Language
+
+    private func applyLanguage() {
+        AppLanguage.current = language
+        LanguageStorage.save(language)
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     // MARK: - Kaydetme ve widget ile eşitleme

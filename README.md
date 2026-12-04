@@ -28,6 +28,7 @@
 - **Spread.** Right-click an existing task to copy it to the rest of the week or the next month: every day, weekdays only, or once a week.
 - **Drag and drop.** Drag a task onto another day to move it.
 - **Desktop widget.** The same table, smaller, and you can tick tasks off right from the widget. The medium size shows 3 days, large shows 4, and extra large shows the whole week.
+- **English or Turkish.** Pick the language from the **Language** menu. Texts, weekday and month names and date formats switch at once, in the app and the widget.
 - **Local and private.** There is no account, no server and no network access. Your plan lives in a single JSON file on your Mac.
 
 <table>

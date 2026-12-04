@@ -16,11 +16,14 @@ struct PlanProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (PlanEntry) -> Void) {
+        AppLanguage.current = LanguageStorage.load()
         completion(PlanEntry(date: Date(), plan: PlanStorage.shared.load()))
     }
 
     /// Tek bir kayıt üretir; gün değişince "bugün" vurgusu kaysın diye gece yarısı tekrar ister.
     func getTimeline(in context: Context, completion: @escaping (Timeline<PlanEntry>) -> Void) {
+        // The app reloads the widget when the language changes, so reading it here keeps them in step.
+        AppLanguage.current = LanguageStorage.load()
         let entry = PlanEntry(date: Date(), plan: PlanStorage.shared.load())
         let nextMidnight = Days.calendar.startOfDay(for: Days.addDays(1, to: Date()))
         completion(Timeline(entries: [entry], policy: .after(nextMidnight)))
@@ -29,6 +32,11 @@ struct PlanProvider: TimelineProvider {
 
 @main
 struct WeekboardWidget: Widget {
+    /// Reads the language before the widget gallery shows the description below.
+    init() {
+        AppLanguage.current = LanguageStorage.load()
+    }
+
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "WeekboardWidget", provider: PlanProvider()) { entry in
             WidgetRootView(entry: entry)
@@ -40,7 +48,7 @@ struct WeekboardWidget: Widget {
                 }
         }
         .configurationDisplayName("Weekboard")
-        .description("This week's plan — tick tasks off right here.")
+        .description(Texts.widgetDescription)
         .supportedFamilies([.systemMedium, .systemLarge, .systemExtraLarge])
     }
 }
@@ -94,7 +102,7 @@ struct WidgetHeader: View {
     private var progressText: String {
         let shownTasks = days.flatMap { day in entry.plan.tasks(onDay: Days.key(for: day)) }
         let doneCount = shownTasks.filter { task in task.isDone }.count
-        return "\(doneCount)/\(shownTasks.count) done"
+        return Texts.widgetProgress(doneCount: doneCount, totalCount: shownTasks.count)
     }
 }
 

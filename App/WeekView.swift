@@ -13,6 +13,8 @@ struct WeekView: View {
     @State private var isShowingAddRange = false
     /// Flips weeks while a dragged task is held at the table's left or right edge.
     @State private var edgeHoldTimer = EdgeHoldTimer()
+    /// Two-finger sideways swipe on the trackpad changes the week or month.
+    @State private var swipeMonitor = SwipeMonitor()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -27,6 +29,8 @@ struct WeekView: View {
         .foregroundStyle(Theme.text)
         .background(Theme.background.ignoresSafeArea())
         .overlay(GrainOverlay().ignoresSafeArea())
+        .onAppear { swipeMonitor.start(onSwipe: handleSwipe) }
+        .onDisappear { swipeMonitor.stop() }
         .sheet(isPresented: $isShowingProjects) {
             ProjectsSheet()
                 .environmentObject(model)
@@ -96,6 +100,17 @@ struct WeekView: View {
                               handleEdgeHold(isHolding, at: edge(ofColumn: index))
                           })
             }
+        }
+    }
+
+    private func handleSwipe(_ direction: WeekEdge) {
+        // Ignore swipes meant for a sheet that is open on top.
+        if isShowingProjects || isShowingAddRange { return }
+        switch direction {
+        case .previous:
+            model.showPrevious()
+        case .next:
+            model.showNext()
         }
     }
 

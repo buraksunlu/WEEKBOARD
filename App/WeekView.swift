@@ -11,6 +11,8 @@ struct WeekView: View {
     @EnvironmentObject private var model: PlanModel
     @State private var isShowingProjects = false
     @State private var isShowingAddRange = false
+    /// Flips weeks while a dragged task is held at the table's left or right edge.
+    @State private var edgeHoldTimer = EdgeHoldTimer()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -88,7 +90,32 @@ struct WeekView: View {
         HStack(alignment: .top, spacing: 0) {
             ForEach(Array(model.visibleDays.enumerated()), id: \.element) { index, day in
                 if index > 0 { columnDivider }
-                DayColumn(day: day, rowCount: rowCount)
+                DayColumn(day: day, rowCount: rowCount,
+                          edge: edge(ofColumn: index),
+                          onEdgeHoldChange: { isHolding in
+                              handleEdgeHold(isHolding, at: edge(ofColumn: index))
+                          })
+            }
+        }
+    }
+
+    private func edge(ofColumn index: Int) -> WeekEdge? {
+        if index == 0 { return .previous }
+        if index == model.visibleDays.count - 1 { return .next }
+        return nil
+    }
+
+    private func handleEdgeHold(_ isHolding: Bool, at edge: WeekEdge?) {
+        guard isHolding, let edge else {
+            edgeHoldTimer.stop()
+            return
+        }
+        edgeHoldTimer.start {
+            switch edge {
+            case .previous:
+                model.showPrevious()
+            case .next:
+                model.showNext()
             }
         }
     }

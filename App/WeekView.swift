@@ -15,16 +15,20 @@ struct WeekView: View {
     @State private var edgeHoldTimer = EdgeHoldTimer()
     /// Two-finger sideways swipe on the trackpad changes the week or month.
     @State private var swipeMonitor = SwipeMonitor()
+    /// The side the new week slides in from: the right for "next", the left for "previous".
+    @State private var slideInEdge: Edge = .trailing
 
     var body: some View {
         VStack(spacing: 0) {
             header
-            switch model.calendarMode {
-            case .week:
-                weekTable
-            case .month:
-                MonthView()
+            // Giving the content a new id when the period changes makes SwiftUI slide the old one out
+            // and the new one in. The container clips it so nothing slides over the top bar.
+            ZStack {
+                periodContent
+                    .id(shownPeriodStart)
+                    .transition(slideTransition)
             }
+            .clipped()
         }
         .foregroundStyle(Theme.text)
         .background(Theme.background.ignoresSafeArea())
@@ -42,6 +46,46 @@ struct WeekView: View {
     }
 
     // MARK: - Tablo
+
+    @ViewBuilder
+    private var periodContent: some View {
+        switch model.calendarMode {
+        case .week:
+            weekTable
+        case .month:
+            MonthView()
+        }
+    }
+
+    private var shownPeriodStart: Date {
+        switch model.calendarMode {
+        case .week:
+            return model.visibleWeekStart
+        case .month:
+            return model.visibleMonthStart
+        }
+    }
+
+    private var slideTransition: AnyTransition {
+        let leavingEdge: Edge = slideInEdge == .trailing ? .leading : .trailing
+        return .asymmetric(insertion: .move(edge: slideInEdge), removal: .move(edge: leavingEdge))
+    }
+
+    /// Changes the period with a sliding animation (used by the swipe and the edge hold).
+    private func navigate(_ direction: WeekEdge) {
+        slideInEdge = direction == .next ? .trailing : .leading
+        // Wait one run loop: the leaving view must see the new direction before the change happens.
+        DispatchQueue.main.async {
+            withAnimation(.easeInOut(duration: 0.3)) {
+                switch direction {
+                case .previous:
+                    model.showPrevious()
+                case .next:
+                    model.showNext()
+                }
+            }
+        }
+    }
 
     private var weekTable: some View {
         VStack(spacing: 0) {
@@ -106,12 +150,7 @@ struct WeekView: View {
     private func handleSwipe(_ direction: WeekEdge) {
         // Ignore swipes meant for a sheet that is open on top.
         if isShowingProjects || isShowingAddRange { return }
-        switch direction {
-        case .previous:
-            model.showPrevious()
-        case .next:
-            model.showNext()
-        }
+        navigate(direction)
     }
 
     private func edge(ofColumn index: Int) -> WeekEdge? {
@@ -125,14 +164,7 @@ struct WeekView: View {
             edgeHoldTimer.stop()
             return
         }
-        edgeHoldTimer.start {
-            switch edge {
-            case .previous:
-                model.showPrevious()
-            case .next:
-                model.showNext()
-            }
-        }
+        edgeHoldTimer.start { navigate(edge) }
     }
 
     private func rowCount(minimumRows: Int) -> Int {
